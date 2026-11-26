@@ -317,9 +317,36 @@ async function handleConfessAdmin(request: Request, env: Env): Promise<Response>
   return json({ ok: true, bottles: results });
 }
 
+// 影片要支援「分段下載」（Range），iPhone 的 Safari 才播得出來；靜態檔案伺服器本身不支援，這裡幫它切
+async function serveMedia(request: Request, env: Env): Promise<Response> {
+  const asset = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
+  if (asset.status !== 200) return asset;
+  const type = asset.headers.get('content-type') || 'video/mp4';
+  const base = { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' };
+  const buf = await asset.arrayBuffer();
+  const size = buf.byteLength;
+  const range = request.headers.get('range');
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || (m[1] === '' && m[2] === '')) {
+    return new Response(request.method === 'HEAD' ? null : buf, { status: 200, headers: { ...base, 'content-length': String(size) } });
+  }
+  let start: number, end: number;
+  if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; } // bytes=-500：最後 500 bytes
+  else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { ...base, 'content-range': `bytes */${size}` } });
+  }
+  return new Response(request.method === 'HEAD' ? null : buf.slice(start, end + 1), {
+    status: 206,
+    headers: { ...base, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith('/islands/') && url.pathname.endsWith('.mp4') && (request.method === 'GET' || request.method === 'HEAD')) return serveMedia(request, env);
 
     if (url.pathname === '/api/bless' && request.method === 'GET') return handleBlessList(env, url);
     if (url.pathname === '/api/bless/like' && request.method === 'POST') return handleBlessLike(request, env);

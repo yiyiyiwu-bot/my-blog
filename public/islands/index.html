@@ -954,7 +954,21 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
   vid.addEventListener('timeupdate', () => { if (vid.currentTime >= HOLD) holdNow(); });
   vid.addEventListener('ended', holdNow);
   vid.addEventListener('error', () => { vidOk = false; holdNow(); }); // 影片載不到：直接放煙火
-  const p = vid.play(); if (p && p.catch) p.catch(() => { holdNow(); }); // 省電模式不給自動播：直接停在第一格放煙火
+  // 自動播放：有些瀏覽器第一次會擋（例如還沒載到、或省電模式）。先等影片能播再試；
+  // 真的不給播，就直接跳到「小島組好」那一格放煙火，不會卡在第一格
+  let tries = 0;
+  function tryPlay() {
+    if (held) return;
+    const p = vid.play();
+    if (p && p.catch) p.catch(e => {
+      window.__ldPlayErr = e && e.name;
+      if (++tries < 3) { vid.addEventListener('canplay', tryPlay, { once: true }); setTimeout(tryPlay, 700); }
+      else if (!held) { try { vid.currentTime = HOLD; } catch (_) {} holdNow(); }
+    });
+  }
+  tryPlay();
+  // 保險：開始 2.5 秒了影片還停在原地，也一樣處理
+  setTimeout(() => { if (!held && vid.paused && vid.currentTime < .05) { try { vid.currentTime = HOLD; } catch (_) {} holdNow(); } }, 2500);
   watch();
   setTimeout(() => loader.classList.add('showBtn'), 900);
 
