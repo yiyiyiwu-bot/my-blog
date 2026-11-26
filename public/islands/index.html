@@ -164,12 +164,36 @@ body.side-open #log{right:350px}
 .tag::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
 
 /* 載入與說明 */
-#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fffdf9,#edddcf);transition:opacity .6s}
+/* 開場等待畫面：影片（紙地圖攤開→小島組起來）→停在組好的那一格→程式放煙火→「進入祝福島」 */
+#loader{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#5a3a20,#1a120c 75%);transition:opacity .9s ease}
 #loader.done{opacity:0;pointer-events:none}
-#loader .in{text-align:center;padding:24px;max-width:520px}
-#loader h1{font-size:clamp(40px,9vw,76px);margin:0;letter-spacing:4px;font-weight:900;line-height:1.05}
-#loader p{margin:14px 0 0;color:var(--muted);font-size:16px}
-#loader .err{color:#a33a1f;font-weight:700;line-height:1.6}
+#loader .ld-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 50%;filter:brightness(1.22) saturate(1.1) contrast(.97)}
+#loader .ld-bg.push{animation:ldPush 22s ease-in-out infinite alternate;transform-origin:55% 48%}
+@keyframes ldPush{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1%)}}
+#loader .ld-warm{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(255,196,120,.22),rgba(255,170,90,.06) 55%,transparent 80%)}
+#loader canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#loader .ld-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,12,6,.5) 0%,rgba(20,12,6,0) 26%,rgba(20,12,6,0) 70%,rgba(20,12,6,.55) 100%),radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(10,6,3,.25) 100%)}
+#loader .ld-txt{position:absolute;left:0;right:0;top:7vh;text-align:center;color:#fff8ea;padding:0 16px}
+#loader .ld-txt small{display:block;letter-spacing:.5em;font-size:13px;color:#ffd88a;opacity:.9;margin-bottom:8px}
+#loader h1{margin:0;font-size:clamp(34px,6.5vw,64px);font-weight:900;letter-spacing:6px;line-height:1.15;text-shadow:0 2px 24px rgba(0,0,0,.6),0 0 40px rgba(255,190,90,.25)}
+#loader .ld-bottom{position:absolute;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px;opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;pointer-events:none}
+#loader.showBtn .ld-bottom{opacity:1;transform:none;pointer-events:auto}
+#loader.leaving .ld-bottom{opacity:0;transition-duration:.5s;pointer-events:none}
+#ldEnter{position:relative;overflow:hidden;padding:13px 30px 13px calc(30px + .32em);border-radius:999px;cursor:pointer;font:700 17px var(--serif,'Noto Serif TC'),serif;letter-spacing:.32em;white-space:nowrap;color:#fff7e6;background:rgba(32,20,10,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,221,160,.7);box-shadow:0 0 22px rgba(255,196,110,.28),inset 0 0 14px rgba(255,214,150,.12);text-shadow:0 0 12px rgba(255,210,140,.7);transition:background .3s,border-color .3s,box-shadow .3s,transform .2s}
+#ldEnter::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,240,210,.35),transparent);transform:skewX(-18deg);animation:ldSweep 3.6s ease-in-out infinite}
+#ldEnter:hover{background:rgba(255,206,130,.2);border-color:#ffe2a8;box-shadow:0 0 32px rgba(255,196,110,.5),inset 0 0 16px rgba(255,214,150,.2)}
+#ldEnter:active{transform:scale(.97)}
+#ldEnter:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#loaderMsg{margin:0;font-size:13px;letter-spacing:2px;color:rgba(255,243,220,.85);text-shadow:0 1px 8px rgba(0,0,0,.7);transition:opacity .5s;min-height:1.4em;text-align:center}
+#loaderMsg i{display:inline-block;width:4px;height:4px;margin:0 2px;border-radius:50%;background:#ffd88a;animation:ldDot 1.2s infinite ease-in-out;vertical-align:middle}
+#loaderMsg i:nth-child(2){animation-delay:.2s} #loaderMsg i:nth-child(3){animation-delay:.4s}
+#loader.loaded #loaderMsg{opacity:0}
+#loader.waiting #loaderMsg{opacity:1}
+#loader .err{color:#ffd2c2!important;font-weight:700;line-height:1.6;font-size:14px;letter-spacing:0!important;max-width:520px;opacity:1!important}
+#loader.failed .ld-bottom{opacity:1;transform:none;pointer-events:auto}
+#loader.failed #ldEnter{display:none}
+@keyframes ldSweep{0%,55%{left:-60%}100%{left:130%}}
+@keyframes ldDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 #intro{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#211d1d40;padding:16px}
 #intro .box{width:min(440px,100%);box-sizing:border-box;background:var(--cream);border-radius:22px;box-shadow:var(--shadow);padding:24px}
 #intro h2{margin:6px 0 16px;font-size:24px}
@@ -210,7 +234,7 @@ body.side-open #log{right:350px}
   #legend{bottom:calc(132px + env(safe-area-inset-bottom,0px));font-size:11px;gap:10px}
   body.sheet-open #legend{display:none}
 }
-@media (prefers-reduced-motion:reduce){ .live i{animation:none} #loader{transition:none} }
+@media (prefers-reduced-motion:reduce){ .live i{animation:none} #loader{transition:none} #loader .ld-bg.push,#ldEnter::after{animation:none} }
 .ilabel.done::after{content:"✓";color:#3a8a5a;font-weight:900;margin-left:2px}
 
 /* 故事場景：整個畫面換掉，像走進那座島 */
@@ -896,7 +920,120 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
 
 <div id="fade" hidden aria-hidden="true"></div>
 
-<div id="loader"><div class="in"><h1 id="loaderTitle">點滴在心頭<br>教室</h1><p id="loaderMsg">正在組合小島…</p></div></div>
+<div id="loader">
+  <video id="ldVid" class="ld-bg" src="opening.mp4" poster="opening-poster.webp" muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="ld-warm"></div>
+  <canvas id="ldFx" aria-hidden="true"></canvas>
+  <div class="ld-shade"></div>
+  <div class="ld-txt"><small>祝福世界島</small><h1 id="loaderTitle">點滴在心頭教室</h1></div>
+  <div class="ld-bottom">
+    <button id="ldEnter" type="button" data-en="Enter the Island">進入祝福島</button>
+    <p id="loaderMsg">正在組合小島 <i></i><i></i><i></i></p>
+  </div>
+</div>
+<script>
+// 開場等待畫面（這段不用等 3D 下載，一打開網頁就開始跑）
+(function () {
+  const loader = document.getElementById('loader'), vid = document.getElementById('ldVid');
+  const cv = document.getElementById('ldFx'), g = cv.getContext('2d'), btn = document.getElementById('ldEnter'), msg = document.getElementById('loaderMsg');
+  const HOLD = 8.5; // 影片裡小島剛組好、煙火還沒炸開的那一刻
+  let held = false, loaded = false, wanted = false, leaving = false, fxOn = false, onEnter = null, vidOk = true;
+
+  // ---- 影片：播到組好就停住，鏡頭慢慢推近，接著程式放煙火 ----
+  function holdNow() {
+    if (held) return; held = true;
+    vid.pause();
+    if (vidOk && vid.currentTime > HOLD + .04) vid.currentTime = HOLD; // 視窗在背景時影片可能播過頭，倒回來
+    vid.classList.add('push'); fxOn = true; nextLaunch = performance.now() + 150;
+  }
+  function watch() {
+    if (held) return;
+    if (vid.currentTime >= HOLD) return holdNow();
+    if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(watch); else requestAnimationFrame(watch);
+  }
+  vid.addEventListener('timeupdate', () => { if (vid.currentTime >= HOLD) holdNow(); });
+  vid.addEventListener('ended', holdNow);
+  vid.addEventListener('error', () => { vidOk = false; holdNow(); }); // 影片載不到：直接放煙火
+  const p = vid.play(); if (p && p.catch) p.catch(() => { holdNow(); }); // 省電模式不給自動播：直接停在第一格放煙火
+  watch();
+  setTimeout(() => loader.classList.add('showBtn'), 900);
+
+  // ---- 程式煙火 ----
+  let W = 0, H = 0;
+  function resize() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  addEventListener('resize', resize); resize();
+  // 影片用 object-fit:cover（對準 55% 50%）鋪滿：算出影片上某一點在螢幕上的位置
+  function pt(u, v) { const s = Math.max(W / 1280, H / 720), dw = 1280 * s, dh = 720 * s; return [(W - dw) * .55 + u * dw, (H - dh) * .5 + v * dh, s]; }
+  const COLS = [[255, 150, 200], [255, 205, 120], [200, 150, 255], [255, 235, 190], [255, 120, 160]];
+  const glow = {};
+  function glowOf(c) { const k = c.join(); if (glow[k]) return glow[k]; const o = document.createElement('canvas'); o.width = o.height = 32; const x = o.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,245,1)'); gr.addColorStop(.25, 'rgba(' + c + ',.85)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return glow[k] = o; }
+  let rockets = [], sparks = [], flash = null, nextLaunch = 0;
+  const glints = [];
+  for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, rr = .92 + Math.random() * .16; glints.push({ u: .47 + Math.cos(a) * .29 * rr, v: .55 + Math.sin(a) * .27 * rr, ph: Math.random() * 7, sp: 1.5 + Math.random() * 3, sz: .8 + Math.random() * 1.6 }); }
+  function launch() {
+    const [x, y, s] = pt(.36 + Math.random() * .36, .36 + Math.random() * .1), [, ty] = pt(0, .05 + Math.random() * .17);
+    rockets.push({ x, y, vx: (Math.random() - .5) * 30 * s, vy: -(y - ty) * 1.25, ty, s, col: COLS[Math.random() * COLS.length | 0], trail: [] });
+  }
+  function burst(r) {
+    const n = 110 + Math.random() * 50 | 0, sp = (230 + Math.random() * 120) * r.s, c2 = Math.random() < .4 ? COLS[Math.random() * COLS.length | 0] : r.col;
+    for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + Math.random() * .1, v = sp * (.55 + Math.random() * .45); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: .45 + Math.random() * .35, col: i % 3 ? r.col : c2, tw: Math.random() * 7 }); }
+    flash = { x: r.x, y: r.y, a: 1, s: r.s };
+  }
+  let last = performance.now(), running = true;
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!fxOn) return;
+    const t = now / 1000;
+    g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    for (const p of glints) {
+      const k = Math.max(0, Math.sin(t * p.sp + p.ph)), a = k * k * .9; if (a < .02) continue;
+      const [x, y, s] = pt(p.u, p.v), r = p.sz * s * 6.6, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,236,170,' + a + ')'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    if (now > nextLaunch) { launch(); if (Math.random() < .35) setTimeout(launch, 180); nextLaunch = now + 700 + Math.random() * 900; }
+    g.lineCap = 'round';
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i]; r.trail.push([r.x, r.y]); if (r.trail.length > 14) r.trail.shift();
+      r.x += r.vx * dt; r.y += r.vy * dt; r.vy *= .985;
+      for (let j = 1; j < r.trail.length; j++) { const a = j / r.trail.length; g.strokeStyle = 'rgba(255,220,160,' + a * .8 + ')'; g.lineWidth = 2.2 * r.s * a; g.beginPath(); g.moveTo(r.trail[j - 1][0], r.trail[j - 1][1]); g.lineTo(r.trail[j][0], r.trail[j][1]); g.stroke(); }
+      if (r.y <= r.ty || r.vy > -40) { burst(r); rockets.splice(i, 1); }
+    }
+    if (flash) { const R = 150 * flash.s, gr = g.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, R); gr.addColorStop(0, 'rgba(255,240,220,' + .8 * flash.a + ')'); gr.addColorStop(1, 'rgba(255,200,160,0)'); g.fillStyle = gr; g.beginPath(); g.arc(flash.x, flash.y, R, 0, 7); g.fill(); flash.a -= dt * 3; if (flash.a <= 0) flash = null; }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i], dr = Math.pow(.12, dt); p.vx *= dr; p.vy = p.vy * dr + 70 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.dec * dt * .8;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      const tw = p.life < .35 ? (Math.sin(t * 30 + p.tw) > 0 ? 1 : .2) : 1, a = Math.min(1, p.life * 1.4) * tw, c = p.col;
+      g.strokeStyle = 'rgba(' + c + ',' + a * .35 + ')'; g.lineWidth = 6; g.beginPath(); g.moveTo(p.x - p.vx * .06, p.y - p.vy * .06); g.lineTo(p.x, p.y); g.stroke();
+      g.strokeStyle = 'rgba(' + c + ',' + a + ')'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(p.x - p.vx * .05, p.y - p.vy * .05); g.lineTo(p.x, p.y); g.stroke();
+      const gs = p.life > .6 ? 14 : 9; g.globalAlpha = a * .9; g.drawImage(glowOf(c), p.x - gs / 2, p.y - gs / 2, gs, gs); g.globalAlpha = 1;
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  requestAnimationFrame(frame);
+
+  // ---- 進入祝福島：隨時都能按 ----
+  function enter() {
+    if (leaving) return; leaving = true;
+    fxOn = true; for (let i = 0; i < 4; i++) setTimeout(launch, i * 120); // 最後一串煙火
+    loader.classList.add('leaving');
+    setTimeout(() => loader.classList.add('done'), 900);
+    setTimeout(() => { loader.hidden = true; running = false; vid.pause(); vid.removeAttribute('src'); vid.load(); if (onEnter) onEnter(); }, 1850);
+  }
+  btn.addEventListener('click', () => {
+    if (leaving || loader.classList.contains('failed')) return;
+    if (loaded) return enter();
+    // 小島還沒組好：動畫跳到組好的那一刻，顯示「馬上帶你進去」，好了就自動進去
+    wanted = true; loader.classList.add('waiting');
+    msg.innerHTML = (document.documentElement.lang === 'en' ? 'Almost ready, taking you in' : '小島快組好了，馬上帶你進去') + ' <i></i><i></i><i></i>';
+    if (!held) { if (vidOk) { try { vid.currentTime = HOLD; } catch (e) {} } holdNow(); }
+  });
+  // 3D 小島組好時，遊戲會呼叫這個
+  window.islandLoader = { ready(cb) { onEnter = cb; loaded = true; loader.classList.add('loaded'); if (wanted) enter(); } };
+})();
+
+</script>
 
 <script type="importmap">
 { "imports": {
@@ -1233,7 +1370,8 @@ function showError(err) {
   msg.className = 'err';
   msg.textContent = tr('城市沒辦法組合起來：', 'The city could not be built: ') + (err && err.message ? err.message : err) +
     tr('。請確認瀏覽器支援 WebGL，並且可以連上 cdn.jsdelivr.net，再重新整理一次。', '. Check that your browser supports WebGL and can reach cdn.jsdelivr.net, then reload.');
-  $('#loader').classList.remove('done');
+  $('#loader').classList.remove('done', 'leaving');
+  $('#loader').classList.add('failed');
   $('#loader').hidden = false;
 }
 
@@ -1375,11 +1513,8 @@ function init() {
   renderer.setAnimationLoop(frame);
   frame(performance.now());
   window.__policyIsland = { render: () => { dirty = true; frame(performance.now()); }, selectItem: id => selectItem(itemById[id]), setTime, look: i => focus(new THREE.Vector3(islands[i].x, TOP, islands[i].z), new THREE.Vector3(2.2, 3.4, 4.4), true) };
-  setTimeout(() => {
-    $('#loader').classList.add('done');
-    setTimeout(() => { $('#loader').hidden = true; }, 700);
-    setTimeout(miracleStart, 350);
-  }, 60);
+  // 等待畫面：小島組好了，玩家按「進入祝福島」（之前或之後都可以）才進去
+  setTimeout(() => { if (window.islandLoader) window.islandLoader.ready(miracleStart); else { $('#loader').hidden = true; miracleStart(); } }, 60);
 }
 
 // 平移範圍：鏡頭中心不離開城市太遠，免得滑到看不見島
@@ -3152,8 +3287,8 @@ function focus(point, offset, noShift) {
 function setSel(s) {
   sel = s;
   applyHighlights(); updateFlowStyles();
-  const isl = s.type === 'island' ? s.isl : s.type === 'item' ? s.item.isl : null;
-  if (isl) showPins(isl); else clearPins();
+  // 舊版政策島的 ①②③ 小圓圈不再顯示（點進場地時會一閃而過）
+  clearPins();
   dirty = true;
 }
 // 點島或島上的建築：走進那座島的故事場景
