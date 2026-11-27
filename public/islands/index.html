@@ -170,7 +170,7 @@ body.side-open #log{right:350px}
 #loader .ld-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 50%;filter:brightness(1.22) saturate(1.1) contrast(.97)}
 #loader .ld-bg.push{animation:ldPush 22s ease-in-out infinite alternate;transform-origin:55% 48%}
 @keyframes ldPush{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1%)}}
-#loader .ld-warm{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(255,196,120,.22),rgba(255,170,90,.06) 55%,transparent 80%)}
+#loader .ld-warm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,206,140,.16),rgba(255,180,100,.05) 55%,transparent 80%)}
 #loader canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #loader .ld-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,12,6,.5) 0%,rgba(20,12,6,0) 26%,rgba(20,12,6,0) 70%,rgba(20,12,6,.55) 100%),radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(10,6,3,.25) 100%)}
 #loader .ld-txt{position:absolute;left:0;right:0;top:7vh;text-align:center;color:#fff8ea;padding:0 16px}
@@ -938,10 +938,11 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
 </div>
 <script>
 // 開場等待畫面（這段不用等 3D 下載，一打開網頁就開始跑）
+window.islandLoaderActive = true;
 (function () {
   const loader = document.getElementById('loader'), vid = document.getElementById('ldVid');
   const cv = document.getElementById('ldFx'), g = cv.getContext('2d'), btn = document.getElementById('ldEnter'), msg = document.getElementById('loaderMsg');
-  const HOLD = 8.5; // 影片裡小島剛組好、煙火還沒炸開的那一刻
+  const HOLD = 8.2; // 影片裡小島剛組好、煙火還沒炸開的那一刻
   let held = false, loaded = false, wanted = false, leaving = false, fxOn = false, onEnter = null, vidOk = true;
 
   // ---- 影片：播到組好就停住，鏡頭慢慢推近，接著程式放煙火 ----
@@ -979,7 +980,8 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
 
   // ---- 程式煙火 ----
   let W = 0, H = 0;
-  function resize() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  // 煙火是柔柔的光，不需要高解析度：最多 1 倍，大螢幕（超過約 160 萬點）再自動降低
+  function resize() { W = innerWidth; H = innerHeight; const d = Math.min(1, devicePixelRatio || 1, Math.sqrt(1600000 / Math.max(1, W * H))); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
   addEventListener('resize', resize); resize();
   // 影片用 object-fit:cover（對準 55% 50%）鋪滿：算出影片上某一點在螢幕上的位置
   function pt(u, v) { const s = Math.max(W / 1280, H / 720), dw = 1280 * s, dh = 720 * s; return [(W - dw) * .55 + u * dw, (H - dh) * .5 + v * dh, s]; }
@@ -988,6 +990,8 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
   function glowOf(c) { const k = c.join(); if (glow[k]) return glow[k]; const o = document.createElement('canvas'); o.width = o.height = 32; const x = o.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,245,1)'); gr.addColorStop(.25, 'rgba(' + c + ',.85)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return glow[k] = o; }
   let rockets = [], sparks = [], flash = null, nextLaunch = 0;
   const glints = [];
+  const glintImg = document.createElement('canvas'); glintImg.width = glintImg.height = 64;
+  { const x = glintImg.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,170,1)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
   for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, rr = .92 + Math.random() * .16; glints.push({ u: .47 + Math.cos(a) * .29 * rr, v: .55 + Math.sin(a) * .27 * rr, ph: Math.random() * 7, sp: 1.5 + Math.random() * 3, sz: .8 + Math.random() * 1.6 }); }
   function launch() {
     const [x, y, s] = pt(.36 + Math.random() * .36, .36 + Math.random() * .1), [, ty] = pt(0, .05 + Math.random() * .17);
@@ -1008,8 +1012,8 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
     g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     for (const p of glints) {
       const k = Math.max(0, Math.sin(t * p.sp + p.ph)), a = k * k * .9; if (a < .02) continue;
-      const [x, y, s] = pt(p.u, p.v), r = p.sz * s * 6.6, gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, 'rgba(255,236,170,' + a + ')'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      const [x, y, s] = pt(p.u, p.v), r = p.sz * s * 6.6;
+      g.globalAlpha = a; g.drawImage(glintImg, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
     }
     if (now > nextLaunch) { launch(); if (Math.random() < .35) setTimeout(launch, 180); nextLaunch = now + 700 + Math.random() * 900; }
     g.lineCap = 'round';
@@ -1034,7 +1038,7 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
 
   // ---- 進入祝福島：隨時都能按 ----
   function enter() {
-    if (leaving) return; leaving = true;
+    if (leaving) return; leaving = true; window.islandLoaderActive = false;
     fxOn = true; for (let i = 0; i < 4; i++) setTimeout(launch, i * 120); // 最後一串煙火
     loader.classList.add('leaving');
     setTimeout(() => loader.classList.add('done'), 900);
@@ -1079,9 +1083,10 @@ const DATA = {
         { id:'cls4', model:'clock', name:'時間的鐘|Clock of Time', desc:'每一個選擇都算數。|Every choice counts.' }
       ]},
     { id:'hom', icon:'家', q:-1, r:0, name:'家裡|Home', color:'#f2b5c6', ground:'#f6e3dc', pattern:'speckle', tree:'maple',
-      scene:{ type:'story', meta:'家裡 · 2 個故事|Home · 2 stories', stories:[
+      scene:{ type:'story', meta:'家裡 · 3 個故事|Home · 3 stories', stories:[
         { story:'mobile-game', meta:'學生時期 · 17 歲 · 你的房間|Student · age 17 · your room' },
-        { story:'fake-prosecutor', meta:'家裡 · 爺爺|Home · Grandpa' } ] },
+        { story:'fake-prosecutor', meta:'家裡 · 爺爺|Home · Grandpa' },
+        { story:'grandma-memory', meta:'家裡 · 奶奶|Home · Grandma' } ] },
       summary:'晚上十一點的手遊排位賽。|An 11 p.m. ranked match.',
       items:[
         { id:'hom1', model:'house', name:'我家|Home', desc:'' },
@@ -1279,6 +1284,24 @@ const GAME = {
           merit: 2, cards: ['tashi'] }
       ]
     },
+    'grandma-memory': {
+      title: '奶奶的滷蛋',
+      text: '奶奶的滷蛋，是全家最熟悉的味道。可是最近，她一個禮拜滷了四鍋，每次端出來都說：「第一次滷喔，趁熱吃。」\n\n今天下午，市場的阿姨打電話來：奶奶在市場口站了好久，說她找不到回家的路。\n\n你把奶奶接回家。她坐在沙發上，小聲地說：「我是不是老了，什麼都記不住……你們不要嫌我麻煩。」',
+      epilogue: '失智症不是正常的老化。記性變差到影響生活、分不清時間地點、找不到回家的路，就可以去醫院的記憶門診檢查，越早越好。有問題也可以打失智症關懷專線 0800-474-580。\n\n有些病不會康復。能維持，就是萬幸；每多一天平穩的日子，都是禮物。\n\n奶奶想對你說：「如果我認不出你了，請不要難過。不是我不愛你，是我的腦神經壞掉了。我會哭會鬧因為我退化到只能這樣表達，我不是故意的。想對照顧我的你，說辛苦了，你也要先照顧好自己，謝謝你。」',
+      choices: [
+        { text: '「奶奶，你知道我是誰嗎？你剛剛明明說過了，是你記錯了啦！」',
+          result: '奶奶愣住了，眼神很慌張，想了好久才小聲說：「對不起……我知道你很重要，可是我想不起來。」\n\n那之後，奶奶開始把做錯的事藏起來，越來越不敢開口說話。',
+          merit: -1,
+          karma: '你後來才知道，對失智的長輩來說，「你知道我是誰嗎？」是一場很可怕的考試。答不出來，只會讓她更慌、更自責。' },
+        { text: '「沒事啦，人老了本來就會忘東忘西。」',
+          result: '你覺得那只是年紀大了，就沒帶奶奶去看醫生。\n\n幾個月後，奶奶滷蛋的時候忘了關瓦斯，整間廚房都是煙。帶去醫院檢查，醫生說：「如果早一點發現，就能早一點開始照顧。」',
+          merit: 0,
+          karma: '失智症不是正常的老化。那些「忘東忘西」，其實是奶奶的腦在求救。' },
+        { text: '「奶奶，我陪你去醫院做個檢查，看完去吃你最愛的豆花，好不好？」',
+          result: '醫生說還在早期。失智症沒辦法治好，但吃藥、多出門走走、多跟人聊天，可以讓退化慢一點。\n\n你問醫生：「那奶奶會好起來嗎？」醫生搖搖頭，笑著說：「有些病不會康復，能一直維持現在的樣子，就已經是萬幸了。」\n\n從那天起，你不再想著要奶奶「變回以前」，而是把握她「現在」的每一天。每次走進門，你都先說：「奶奶，我是你的乖孫。」\n\n有一天，奶奶看著你問：「你是誰呀？」你沒有難過，只是坐下來說：「那你跟我說說，你的乖孫是怎樣的人？」奶奶講了好多你小時候偷吃滷蛋的事。她不記得你的名字，卻記得愛你。',
+          merit: 2, cards: ['jiankang', 'zhenxi'] }
+      ]
+    },
     'fake-prosecutor': {
       title: '那通「檢察官」的電話',
       text: '最近爺爺怪怪的。常常一個人躲到陽台講電話，你一走近，他就趕快掛掉。\n\n今天一早，爺爺穿上很少穿的西裝外套，把存摺和印章收進包包，說要去銀行一趟。\n\n你在茶几上看到一張他抄的紙條，上面寫著：「地檢署　陳檢察官」「監管帳戶」「偵查不公開，不可告訴家人」。\n\n爺爺走到門口，回頭看了你一眼，眼神有點慌。',
@@ -1420,7 +1443,7 @@ function showError(err) {
   msg.textContent = tr('城市沒辦法組合起來：', 'The city could not be built: ') + (err && err.message ? err.message : err) +
     tr('。請確認瀏覽器支援 WebGL，並且可以連上 cdn.jsdelivr.net，再重新整理一次。', '. Check that your browser supports WebGL and can reach cdn.jsdelivr.net, then reload.');
   $('#loader').classList.remove('done', 'leaving');
-  $('#loader').classList.add('failed');
+  $('#loader').classList.add('failed'); window.islandLoaderActive = false;
   $('#loader').hidden = false;
 }
 
@@ -1562,7 +1585,8 @@ function init() {
   bindPointer();
 
   renderer.setAnimationLoop(frame);
-  frame(performance.now());
+  try { renderer.compile(scene, camera); } catch (e) {}
+  { const was = window.islandLoaderActive; window.islandLoaderActive = false; frame(performance.now()); window.islandLoaderActive = was; }
   window.__policyIsland = { render: () => { dirty = true; frame(performance.now()); }, selectItem: id => selectItem(itemById[id]), setTime, sendBless: () => SC.room && SC.room.sendBless && SC.room.sendBless(), look: i => focus(new THREE.Vector3(islands[i].x, TOP, islands[i].z), new THREE.Vector3(2.2, 3.4, 4.4), true) };
   // 等待畫面：小島組好了，玩家按「進入祝福島」（之前或之後都可以）才進去
   setTimeout(() => { if (window.islandLoader) window.islandLoader.ready(miracleStart); else { $('#loader').hidden = true; miracleStart(); } }, 60);
@@ -3403,6 +3427,8 @@ function bindPointer() {
    ========================================================= */
 let last = performance.now();
 function frame(now) {
+  // 開場影片還在播：3D 地圖已經準備好，但先不畫，顯示卡專心播開場
+  if (window.islandLoaderActive) { last = now; return; }
   const dt = Math.min((now - last) / 1000, .08); last = now;
   if (fly) { stepFly(now); dirty = true; }
   if (SC.open && !fly) {
@@ -3986,7 +4012,9 @@ const FAMILY = {
     { id: 'gpa', name: '爺爺', box: [118, 152, 285, 461], tag: [288, 152], lines: ['來，坐下來喝杯熱茶。今天報紙說，天氣要變冷了。'], stories: [
       { story: 'fake-prosecutor', intro: '' }
     ] },
-    { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。', '奶奶的故事還在寫，之後再來陪我聊天。'] },
+    { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。'], stories: [
+      { story: 'grandma-memory', intro: '' }
+    ] },
     { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], lines: ['回來啦？今天過得怎麼樣？', '爸爸的故事還在寫，之後再來找我聊聊。'] },
     { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], lines: ['這束花是今天在市場買的，好看嗎？', '媽媽的故事還在寫，之後再來找我。'] },
     // stories：這個人的故事書架。要新增故事，就多加一筆 { story: '故事代號', intro: '一句話介紹' }（title 可以另外取名，不填就用故事本來的名字）
