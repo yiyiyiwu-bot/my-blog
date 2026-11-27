@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CategorySidebar from '../../components/CategorySidebar.astro';
+import SiteTour from '../../components/SiteTour.astro';
 import CategoryContent from '../../components/CategoryContent.astro';
 import { getCollection } from 'astro:content';
 
@@ -28,4 +29,5 @@ const posts = allPosts
       <CategoryContent categoryEntry={categoryEntry} posts={posts} />
     </div>
   </div>
+  <SiteTour page="articles" />
 </BaseLayout>

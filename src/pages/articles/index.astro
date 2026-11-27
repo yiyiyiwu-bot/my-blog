@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CategorySidebar from '../../components/CategorySidebar.astro';
+import SiteTour from '../../components/SiteTour.astro';
 import { getEntry } from 'astro:content';
 import { renderMarkdown } from '../../lib/markdown';
 
@@ -23,4 +24,5 @@ const introHtml = articlesPage?.data.intro
       )}
     </div>
   </div>
+  <SiteTour page="articles" />
 </BaseLayout>

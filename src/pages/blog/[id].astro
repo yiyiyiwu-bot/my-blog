@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteTour from '../../components/SiteTour.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -176,4 +177,5 @@ const nextChapter = chapterIndex < chapters.length - 1 ? chapters[chapterIndex +
 
     loadComments();
   </script>
+  <SiteTour page="post" />
 </BaseLayout>

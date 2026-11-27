@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeBlock from '../components/HomeBlock.astro';
+import SiteTour from '../components/SiteTour.astro';
 import { siteConfig } from '../site.config';
 import { getCollection, getEntry } from 'astro:content';
 import { renderMarkdown } from '../lib/markdown';
@@ -85,4 +86,6 @@ const hasCustomHero = !!siteConfig.heroVideo || hasHeroImages;
       </>
     )
   ))}
+
+  <SiteTour page="home" />
 </BaseLayout>
