@@ -645,6 +645,11 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
 /* 中間放字的那一層會捲動，手機上一根手指滑會被當成捲動；房間裡沒有字的時候讓手指拿來轉頭 */
 #scene.room:not(.art) .sc-main:empty,#scene.room:not(.art) .sc-main:has(> .sc-inner:empty){touch-action:none}
 #scene.room.looking{cursor:grabbing}
+/* 公園的「送上祝福」：跟開場「進入祝福島」同一套樣子 */
+.park-send{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;overflow:hidden;padding:12px 28px 12px calc(28px + .3em);border-radius:999px;cursor:pointer;font:700 16px var(--serif);letter-spacing:.3em;white-space:nowrap;color:#fff7e6;background:rgba(40,24,10,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,221,160,.75);box-shadow:0 0 24px rgba(255,196,110,.3),inset 0 0 14px rgba(255,214,150,.12);text-shadow:0 0 12px rgba(255,210,140,.7);transition:background .3s,box-shadow .3s}
+.park-send::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,240,210,.35),transparent);transform:skewX(-18deg);animation:ldSweep 3.6s ease-in-out infinite}
+.park-send:hover{background:rgba(255,206,130,.2);box-shadow:0 0 34px rgba(255,196,110,.55)}
+.park-send:focus-visible{outline:2px solid #fff;outline-offset:4px}
 #scene{position:fixed;inset:0;z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;color:#fff;
   background:radial-gradient(120% 75% at 50% 0%, color-mix(in srgb, var(--tint,#a7cfe0) 42%, transparent), transparent 72%), linear-gradient(180deg, rgba(33,29,29,.22), rgba(28,22,22,.72));
   transition:clip-path .75s cubic-bezier(.65,0,.35,1)}
@@ -1074,8 +1079,9 @@ const DATA = {
         { id:'cls4', model:'clock', name:'時間的鐘|Clock of Time', desc:'每一個選擇都算數。|Every choice counts.' }
       ]},
     { id:'hom', icon:'家', q:-1, r:0, name:'家裡|Home', color:'#f2b5c6', ground:'#f6e3dc', pattern:'speckle', tree:'maple',
-      scene:{ type:'story', meta:'家裡 · 1 個故事|Home · 1 story', stories:[
-        { story:'mobile-game', meta:'學生時期 · 17 歲 · 你的房間|Student · age 17 · your room' } ] },
+      scene:{ type:'story', meta:'家裡 · 2 個故事|Home · 2 stories', stories:[
+        { story:'mobile-game', meta:'學生時期 · 17 歲 · 你的房間|Student · age 17 · your room' },
+        { story:'fake-prosecutor', meta:'家裡 · 爺爺|Home · Grandpa' } ] },
       summary:'晚上十一點的手遊排位賽。|An 11 p.m. ranked match.',
       items:[
         { id:'hom1', model:'house', name:'我家|Home', desc:'' },
@@ -1273,6 +1279,35 @@ const GAME = {
           merit: 2, cards: ['tashi'] }
       ]
     },
+    'fake-prosecutor': {
+      title: '那通「檢察官」的電話',
+      text: '最近爺爺怪怪的。常常一個人躲到陽台講電話，你一走近，他就趕快掛掉。\n\n今天一早，爺爺穿上很少穿的西裝外套，把存摺和印章收進包包，說要去銀行一趟。\n\n你在茶几上看到一張他抄的紙條，上面寫著：「地檢署　陳檢察官」「監管帳戶」「偵查不公開，不可告訴家人」。\n\n爺爺走到門口，回頭看了你一眼，眼神有點慌。',
+      epilogue: '那天晚上，你幫爺爺在手機裝了陌生來電的提醒，也跟全家人約好一句只有家人知道的「家庭暗號」。以後誰打電話來說急需用錢，先問暗號。\n\n防詐騙的口訣是「一聽、二掛、三查證」：聽到要錢、要轉帳，先把電話掛掉，再用自己的手機撥 165，或打給家人確認。對方叫你「不要掛電話、直接按 165」，那就是詐騙。聽到「監管帳戶」四個字，也一定是詐騙。\n\n長輩被騙，常常不是因為不聰明，而是因為害怕、孤單，或怕給家人添麻煩。最好的防詐騙，是讓他知道：不管發生什麼事，都可以先跟家裡說。',
+      choices: [
+        { text: '「爸，你被騙了啦！哪有檢察官會打電話叫人匯錢的！」',
+          result: '爺爺的臉一下子漲紅：「你懂什麼！人家是檢察官，說我的帳戶被拿去洗錢，不配合就要被收押！」\n\n他把門用力一關，還是去了銀行。那天晚上吃飯，他一句話都沒說，你問什麼，他都只回「沒事」。',
+          merit: 0,
+          karma: '後來你才知道，那天爺爺在銀行被行員攔了下來，錢保住了。可是他再也不肯提那通電話，好像那是一件很丟臉的事。之後接到奇怪的電話，他也不再告訴家裡任何人。' },
+        { text: '「好啦，那是你自己的錢，你自己決定。」',
+          result: '你心裡覺得怪，但想想爺爺是大人了，不想管太多，就讓他出門了。\n\n三天後，爺爺坐在沙發上，一句話也不說。存摺上，一輩子存下來的退休金只剩下零頭，那個「檢察官」的電話，再也打不通了。\n\n爺爺低著頭，小聲地說：「……我是不是很沒用。」',
+          merit: 0,
+          then: [
+            { text: '「我早就覺得怪怪的！你怎麼會這麼傻！」',
+              result: '爺爺沒有回話，只是把頭垂得更低。\n\n那之後，爺爺變得很少說話，也不太出門了。電話一響，他會先愣住好幾秒才敢接。家裡有什麼事，他都說：「我不懂，你們決定就好。」',
+              merit: -2,
+              karma: '爺爺失去的不只是錢。他開始覺得自己是這個家的負擔，連家族聚餐都推說身體不舒服，不想去了。' },
+            { text: '「爸，錢沒了可以再努力，你還在就好。我們先一起打 165，其他的慢慢來。」',
+              result: '爺爺愣了一下，眼眶慢慢紅了。\n\n你們一起打了 165，去警察局報案，也通知了銀行。回家的路上，爺爺第一次把整件事從頭說給你聽：那個人說他涉案，說不能告訴家人，不然會連累你們。「我是怕連累你們啊……」\n\n你握著爺爺的手說：「被騙不是你的錯，是騙子的錯。」\n\n過了幾天，又有人打來說：「可以幫你把被騙的錢追回來，只要先付一筆手續費。」這次爺爺直接掛掉，打給你：「這個也是騙子吧？」你們兩個都笑了。',
+              merit: 2, cards: ['satuo'] }
+          ] },
+        { text: '「爸，我陪你去銀行。路上你跟我說說，最近發生什麼事好嗎？」',
+          result: '爺爺猶豫了很久，才在路上小聲說：有個「檢察官」打來，說他的帳戶被拿去洗錢，要把錢轉到「監管帳戶」才能證明清白，而且千萬不能告訴家人。\n\n你沒有笑他，也沒有罵他，只是說：「我們先把電話掛掉，用我的手機打 165 確認看看，好不好？」165 的警察聽完就說：「這是假檢警詐騙。真的檢察官不會用電話辦案，更不會叫你轉帳。」\n\n爺爺鬆了一大口氣，整個人坐在銀行的椅子上：「我好怕連累你們……還好有你陪我。」',
+          merit: 2, cards: ['shouhu'] },
+        { text: '偷偷打電話給銀行和警察，請他們把爺爺攔下來。',
+          result: '爺爺到了銀行，行員和警察已經在等他了。警察跟他解釋這是詐騙，錢保住了。\n\n可是回到家，爺爺生氣地說：「你們把我當小孩子嗎？在銀行那麼多人面前，我的臉都丟光了。」之後他再接到奇怪的電話，就不跟你說了。',
+          merit: 1 }
+      ]
+    },
     'mobile-game': {
       hint: { quote: '相信是解決事物的核心，遇事不遇人，才能減輕心傷。人的課題看似最難，但卻是最圓滿的修煉。', source: '戴戴筆記第四十七回（對應友誼）' },
       title: '隊友送頭，鍋卻在我？',
@@ -1409,7 +1444,7 @@ const KEYS = [
 const MODEL_H = { station:.85, hall:1.5, house:.95, kiosk:.8, classroom:.72, clinic:.8, busstop:.62, bikes:.5, court:.45, farm:.45, river:.3, stage:1, book:1.02, coin:.92, clock:1.32, globe:1.2, office:1.45, playground:.68, daycare:.85, park:.55, solar:.32, turbine:1.6, recycle:.56, policebox:.72, signal:.62, restaurant:.8, beachhut:.82, umbrella:.6, umbrella2:.6, sandcastle:.65, lifeguard:1.1, ferris:1.36, carousel:1.04, balloons:.95 };
 
 /* ---------- 全域狀態 ---------- */
-let THREE, OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry, BGU, SimplexNoise;
+let THREE, OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry, BGU, SimplexNoise, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass;
 let renderer, scene, camera, controls, css2d, raycaster, sun, fill, hemi, sky, fog, waterU, glowMat, solidMat, poolMat, shallowMat, foamMat;
 let ridges = [], clouds, cloudData = [], smallMeshes = [], pickMeshes = [], islandTops = [];
 let islands = [], allItems = [], itemById = {}, flows = [], walkers = [], graph = { nodes: [], adj: [] };
@@ -1434,6 +1469,8 @@ const colorOf = hex => COLCACHE[hex] || (COLCACHE[hex] = new THREE.Color(hex));
     ({ RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js'));
     BGU = await import('three/addons/utils/BufferGeometryUtils.js');
     ({ SimplexNoise } = await import('three/addons/math/SimplexNoise.js'));
+    // 公園祝福樹的電影感後製（光束、發光暈開、調色）
+    [{ EffectComposer }, { RenderPass }, { ShaderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'ShaderPass', 'UnrealBloomPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
     await new Promise(r => setTimeout(r, 40));
     init();
     clearTimeout(slow);
@@ -1526,7 +1563,7 @@ function init() {
 
   renderer.setAnimationLoop(frame);
   frame(performance.now());
-  window.__policyIsland = { render: () => { dirty = true; frame(performance.now()); }, selectItem: id => selectItem(itemById[id]), setTime, look: i => focus(new THREE.Vector3(islands[i].x, TOP, islands[i].z), new THREE.Vector3(2.2, 3.4, 4.4), true) };
+  window.__policyIsland = { render: () => { dirty = true; frame(performance.now()); }, selectItem: id => selectItem(itemById[id]), setTime, sendBless: () => SC.room && SC.room.sendBless && SC.room.sendBless(), look: i => focus(new THREE.Vector3(islands[i].x, TOP, islands[i].z), new THREE.Vector3(2.2, 3.4, 4.4), true) };
   // 等待畫面：小島組好了，玩家按「進入祝福島」（之前或之後都可以）才進去
   setTimeout(() => { if (window.islandLoader) window.islandLoader.ready(miracleStart); else { $('#loader').hidden = true; miracleStart(); } }, 60);
 }
@@ -3561,7 +3598,7 @@ function showScene(isl, replay) {
 }
 function startStory(ch, meta, lead) {
   hideMarks(); hideTip();
-  $('#scDlg').hidden = false; $('#scHint').hidden = false;
+  $('#scDlg').hidden = false; $('#scHint').hidden = !ch.hint;
   artTalk(true); artDim(false);
   // 立體書場景把故事標題放到上面那一列，中間留給圖
   if (SC.room && SC.room.art) { $('#scMeta').textContent = (meta ? L(meta) + ' · ' : '') + ch.title; setMain(''); }
@@ -3694,6 +3731,7 @@ function pick(ch, c) {
   play(paras(c.result).map(p => ({ who: tr('結果', 'What happened'), text: p })), () => afterResult(ch, c));
 }
 function afterResult(ch, c) {
+  if (c.then && c.then.length) return showChoices({ ...ch, choices: c.then });
   const next = () => epilogue(ch);
   if (!c.cards || !c.cards.length) return next();
   c.cards.forEach(id => GS.hand.push(id));
@@ -3711,6 +3749,8 @@ function epilogue(ch) {
 function endPanel(isl, ch) {
   artDim(true); hideTip();
   if (ch && SC.entry) { GS.done.add(SC.entry.story); isl.label.el.classList.toggle('done', islDone(isl)); }
+  // 故事結束：不放「回到島上／下一個故事／再走一次」這些按鈕，直接回到這個場景，可以再點別人
+  if (ch) return explore(isl);
   const more = ch && islStories(isl).some(e => !GS.done.has(e.story));
   const notClass = (isl.d.scene || {}).type !== 'class';
   setMain(titleCard(L(isl.d.name), ch ? tr('這一段人生走完了', 'This part of life is done') : '', true) +
@@ -3943,7 +3983,9 @@ const LIGHT_ONE = {
 const FAMILY = {
   w: 1214, h: 1295, view: [100, 110, 930, 1010],
   people: [
-    { id: 'gpa', name: '爺爺', box: [118, 152, 285, 461], tag: [288, 152], lines: ['來，坐下來喝杯熱茶。今天報紙說，天氣要變冷了。', '爺爺的故事還在寫，之後再講給你聽。'] },
+    { id: 'gpa', name: '爺爺', box: [118, 152, 285, 461], tag: [288, 152], lines: ['來，坐下來喝杯熱茶。今天報紙說，天氣要變冷了。'], stories: [
+      { story: 'fake-prosecutor', intro: '' }
+    ] },
     { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。', '奶奶的故事還在寫，之後再來陪我聊天。'] },
     { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], lines: ['回來啦？今天過得怎麼樣？', '爸爸的故事還在寫，之後再來找我聊聊。'] },
     { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], lines: ['這束花是今天在市場買的，好看嗎？', '媽媽的故事還在寫，之後再來找我。'] },
@@ -4010,6 +4052,7 @@ function closeFamily() { $('#famPick').hidden = true; }
 function pickFamily(isl, p) {
   closeFamily();
   SC.who = famSrc(p);
+  if (p.stories) return openPanel({ name: tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
   const entry = p.story && islStories(isl).find(e => e.story === p.story);
   if (entry) {
     SC.entry = entry; SC.ch = GAME.chapters[entry.story];
@@ -4427,6 +4470,7 @@ function fade(on, cb) {
 }
 function renderRoom(now) {
   const r = SC.room, t = reduced ? 0 : now / 1000;
+  document.querySelectorAll('#scene .room-btn').forEach(b => { b.hidden = !(b === r.btnEl && $('#scDlg').hidden && $('#blessTree').hidden && $('#scPanel').hidden); });
   if (r.art) return; // 圖片場景不用畫 3D
   // 鏡頭輕輕晃，跟著滑鼠稍微轉頭，像坐在教室後排
   // 手機直放時，有設定 push 的房間鏡頭往前靠一點，人才不會太小
@@ -4437,7 +4481,7 @@ function renderRoom(now) {
   const lx = SC.lookX || 0, ly = SC.lookY || 0, dx = r.look.x - r.base.x, dz = r.look.z - r.base.z, c = Math.cos(lx), sn = Math.sin(lx), dist = Math.hypot(dx, dz);
   r.cam.lookAt(r.cam.position.x + dx * c - dz * sn + SC.px * .9, r.look.y - SC.py * .4 + ly * dist * .6, r.cam.position.z + dx * sn + dz * c);
   if (r.update) r.update(t);
-  renderer.render(r.scene, r.cam);
+  if (r.render) r.render(); else renderer.render(r.scene, r.cam);
   placeMarks(r);
 }
 function blackboardTex() {
@@ -6691,7 +6735,7 @@ function goldTree(S, cx, cz, rnd) {
   halo(0, 3.6, -.4, 9, .4); halo(0, 2.8, -.2, 5, .25);
   // 樹枝上掛的祈願小卡（彩色）
   const tags = [], tagCols = ['#f6b6c4', '#a9dcc6', '#fbe39a', '#c9b6e4', '#ffffff', '#f08a6c'];
-  tips.filter((_, i) => i % 7 === 3).slice(0, 12).forEach((tp, i) => {
+  tips.filter((_, i) => i % 7 === 3).slice(0, 0).forEach((tp, i) => {
     const g = new THREE.Group(); g.position.set(tp.x, tp.y - .35, tp.z); T.add(g);
     const str = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .3, 4), new THREE.MeshBasicMaterial({ color: '#c9a35a' })); str.position.y = .15; g.add(str);
     const card = new THREE.Mesh(new THREE.BoxGeometry(.13, .19, .012), new THREE.MeshStandardMaterial({ color: tagCols[i % tagCols.length], emissive: tagCols[i % tagCols.length], emissiveIntensity: .25 })); card.position.y = -.08; card.castShadow = true; g.add(card);
@@ -6700,151 +6744,395 @@ function goldTree(S, cx, cz, rnd) {
   return { T, tips, leaves, halos, tags };
 }
 function buildBlessPark() {
-  const P = { grass: '#a9c98a', stone: '#e9dcc4', stone2: '#dccab0', gold: '#e8bf5a', walnut: '#6b4430', terra: '#c8674a', pink: '#f6b6c4', cream: '#fff6e8', leaf: '#7da35e', leaf2: '#93b86f', autumn: '#e8a447', autumn2: '#d98a3c' };
-  const K = roomKit({ walls: false, bg: '#f3d9b5', sky: 0xffe2b8, ground: 0x8a7a50, hemi: 1.25, keyColor: 0xffc98a, keyI: 1.9, keyPos: new THREE.Vector3(-2, 7, -14), fill: false, seed: 88 });
-  const b = K.b, S = K.S, rnd = mulberry32(2024);
-  S.traverse(o => { if (o.isDirectionalLight) { Object.assign(o.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 50 }); o.target.position.set(0, 0, 0); } });
-  const front = new THREE.DirectionalLight(0xffe7c4, .7); front.position.set(4, 6, 10); S.add(front);
-  S.fog = new THREE.Fog('#f2d3a6', 16, 42);
-  const tex = (w, h, draw, rep = false) => canvasTex(w, h, draw, rep);
-  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .75, ...o });
-  const add = (geo, mat, x, y, z, parent = S) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+  /* 公園：電影感的黃昏祝福樹
+     人眼高度的鏡頭、上萬片銀杏葉、太陽在樹後面（光束從樹葉縫隙穿出來）、發光暈開、電影調色；
+     樹下鋪滿金色落葉、整片會發亮的金色小草、遠方一層層金黃色的樹；
+     樹枝上掛著會發光的金色祝福卡（一份祝福一張），旁邊站著小編 */
+  const isMob = matchMedia('(max-width: 800px)').matches;
+  const R = mulberry32(20241127), rand = (a, b) => a + (b - a) * R();
+  const S = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(44, innerWidth / Math.max(1, innerHeight), .1, 400);
+  const FOG = new THREE.Color('#c99466');
+  S.fog = new THREE.FogExp2(FOG, 0.019);
+  const uTime = { value: 0 };
+  const SUN = new THREE.Vector3(-3.2, 7.4, -34);
+  const ctex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const occluders = [];
+  const occ = (mesh, alphaMap) => { mesh.userData.occMat = new THREE.MeshBasicMaterial({ color: 0x000000, map: alphaMap || null, alphaTest: alphaMap ? .5 : 0, side: THREE.DoubleSide, fog: false }); occluders.push(mesh); return mesh; };
+  const groundH = (x, z) => { const d = Math.hypot(x, z), k = THREE.MathUtils.smoothstep(d, 6, 22); return k * (Math.sin(x * .13) * 1.1 + Math.cos(z * .11 + 1.3) * 1.3 + Math.sin((x + z) * .07) * 1.6); };
 
-  // ---- 天空：薰衣草藍到金橘色，太陽在樹後面 ----
-  const skyTex = tex(1024, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7c86c4'); gr.addColorStop(.35, '#c6a7c8'); gr.addColorStop(.52, '#f6c48f'); gr.addColorStop(.6, '#ffe2b0'); gr.addColorStop(1, '#fff1d6');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    const sun = g.createRadialGradient(w * .5, h * .56, 0, w * .5, h * .56, 230); sun.addColorStop(0, 'rgba(255,252,235,1)'); sun.addColorStop(.1, 'rgba(255,240,200,.95)'); sun.addColorStop(.45, 'rgba(255,205,130,.4)'); sun.addColorStop(1, 'rgba(255,205,130,0)');
-    g.fillStyle = sun; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,236,215,.75)'; for (const [cx, cy, s] of [[150, 150, 1], [400, 110, .7], [700, 140, .9], [900, 100, .6]]) for (const [dx, dy, r] of [[0, 0, 34], [36, -8, 26], [70, 2, 22], [-30, 6, 22]]) { g.beginPath(); g.ellipse(cx + dx * s, cy + dy * s, r * s * 1.6, r * s * .55, 0, 0, 7); g.fill(); }
-  });
-  add(new THREE.SphereGeometry(55, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, toneMapped: false }), 0, 0, 0).castShadow = false;
-  for (const [x, z, r, c] of [[-24, -34, 15, '#c9a98a'], [0, -40, 19, '#bfa080'], [22, -33, 14, '#cdb092'], [-9, -45, 18, '#d6bc9c'], [12, -46, 16, '#d3b998']]) { const h = add(new THREE.SphereGeometry(r, 28, 14), std(c), x, -r * .35, z); h.scale.y = .62; h.castShadow = false; }
+  // ---- 天空 ----
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSun: { value: SUN.clone().normalize() } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uSun; varying vec3 vD;
+      void main(){ float h = vD.y; vec3 top = vec3(.30,.34,.58), mid = vec3(.88,.58,.46), hor = vec3(.98,.74,.5);
+        vec3 c = mix(hor, mid, smoothstep(.0,.18,h)); c = mix(c, top, smoothstep(.18,.62,h)); c = mix(c, vec3(.92,.66,.48), smoothstep(.02,-.25,h));
+        float s = max(dot(vD, uSun), 0.0); c += vec3(1.0,.7,.38) * pow(s, 14.0) * .3 + vec3(1.0,.88,.66) * pow(s, 90.0) * .8 + vec3(1.0,.97,.9) * pow(s, 900.0) * 5.0;
+        gl_FragColor = vec4(c, 1.0); }`
+  }));
+  S.add(sky);
+  const sunOcc = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false }));
+  sunOcc.position.copy(SUN); sunOcc.visible = false; S.add(sunOcc);
 
-  // ---- 地面：草地、圓形石頭平台（金色邊）、往前的石板路 ----
-  const grassTex = tex(256, 256, (g, w, h) => { g.fillStyle = P.grass; g.fillRect(0, 0, w, h); const r = mulberry32(4); for (let i = 0; i < 280; i++) { g.fillStyle = r() < .5 ? 'rgba(110,150,80,.35)' : 'rgba(240,230,170,.35)'; g.fillRect(r() * w, r() * h, 3, 6); } }, true);
-  grassTex.repeat.set(16, 16);
-  add(new THREE.PlaneGeometry(100, 100).rotateX(-Math.PI / 2), std('#ffffff', { map: grassTex, roughness: .95 }), 0, 0, 0).castShadow = false;
-  const TX = 0, TZ = -1.2;
-  const platTex = tex(512, 512, (g, w, h) => {
-    const c = w / 2; g.fillStyle = P.stone; g.fillRect(0, 0, w, h);
-    for (let ring = 0; ring < 7; ring++) { const r0 = ring * 34 + 20, n = 8 + ring * 7; for (let i = 0; i < n; i++) { g.fillStyle = (i + ring) % 3 ? P.stone : P.stone2; g.beginPath(); g.arc(c, c, r0 + 32, i / n * Math.PI * 2 + .01, (i + 1) / n * Math.PI * 2 - .01); g.arc(c, c, r0 + 2, (i + 1) / n * Math.PI * 2 - .01, i / n * Math.PI * 2 + .01, true); g.fill(); } }
-    g.strokeStyle = '#e8bf5a'; g.lineWidth = 3; for (const r of [96, 180]) { g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); }
-  });
-  add(new THREE.CylinderGeometry(3, 3.15, .16, 64), [std(P.stone2), std('#ffffff', { map: platTex, roughness: .8 }), std(P.stone2)], TX, .08, TZ);
-  add(new THREE.TorusGeometry(3.05, .045, 8, 96), std(P.gold, { metalness: .6, roughness: .3, emissive: '#7a5410', emissiveIntensity: .3 }), TX, .16, TZ).rotation.x = Math.PI / 2;
-  const pathTex = tex(128, 512, (g, w, h) => { g.fillStyle = '#d8c7a8'; g.fillRect(0, 0, w, h); const r = mulberry32(8); for (let y = 0; y < h; y += 40) for (let x = 0; x < w; x += 64) { g.fillStyle = r() < .5 ? P.stone : P.stone2; g.beginPath(); g.roundRect(x + 3 + (y / 40 % 2) * 16, y + 3, 54, 34, 8); g.fill(); } }, true);
-  pathTex.repeat.set(1, 3);
-  add(new THREE.PlaneGeometry(2.2, 9).rotateX(-Math.PI / 2), std('#ffffff', { map: pathTex, roughness: .9 }), 0, .01, 6.3).castShadow = false;
+  // ---- 燈光 ----
+  S.add(new THREE.HemisphereLight('#ffd9b0', '#5a4a30', .85));
+  const sunL = new THREE.DirectionalLight('#ffc78a', 3.2);
+  sunL.position.set(-4.5, 11, -14); sunL.target.position.set(0, 0, 2);
+  sunL.castShadow = true; sunL.shadow.mapSize.set(isMob ? 1024 : 2048, isMob ? 1024 : 2048);
+  Object.assign(sunL.shadow.camera, { left: -12, right: 12, top: 12, bottom: -10, near: 1, far: 40 }); sunL.shadow.bias = -0.0006; sunL.shadow.normalBias = 0.03;
+  S.add(sunL, sunL.target);
+  const fillL = new THREE.DirectionalLight('#ffd9a8', 1.1); fillL.position.set(3, 4, 12); S.add(fillL);
+  const treeGlow = new THREE.PointLight('#ffbf5a', 18, 12, 1.6); treeGlow.position.set(0, 4.2, 1.2); S.add(treeGlow);
 
-  // ---- 祝福樹 ----
-  const tree = goldTree(S, TX, TZ, rnd);
-  tree.T.scale.setScalar(1.22);
-  const treeL = new THREE.PointLight(0xffc45a, 14, 11, 1.5); treeL.position.set(TX, 3.4, TZ + .4); S.add(treeL);
-  const rootL = new THREE.PointLight(0xffd88a, 4, 5, 1.8); rootL.position.set(TX, .6, TZ + .8); S.add(rootL);
-  // 樹根旁的雲霧
-  const mistTex = tex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,250,240,.95)'); gr.addColorStop(.5, 'rgba(255,245,225,.5)'); gr.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-  const mists = [];
-  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 1.2 + rnd() * 1.7; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: .55, depthWrite: false })); sp.position.set(TX + Math.cos(a) * r, .35 + rnd() * .2, TZ + Math.sin(a) * r); sp.scale.set(2 + rnd(), 1 + rnd() * .4, 1); S.add(sp); mists.push({ sp, a, r, ph: rnd() * 6 }); }
-  // 金色小方塊光點，慢慢往上飄、一閃一閃
-  const sqTex = tex(64, 64, (g, w, h) => { g.shadowColor = '#ffd67a'; g.shadowBlur = 14; g.fillStyle = '#fff3c4'; g.fillRect(20, 20, 24, 24); });
-  const sparkN = 160, sparkG = new THREE.BufferGeometry(), sparkP = new Float32Array(sparkN * 3), sparkC = new Float32Array(sparkN * 3), sparks = [];
-  for (let i = 0; i < sparkN; i++) sparks.push({ a: rnd() * Math.PI * 2, r: .4 + rnd() * 4.2, y: rnd() * 6, v: .12 + rnd() * .25, ph: rnd() * 6 });
-  sparkG.setAttribute('position', new THREE.BufferAttribute(sparkP, 3)); sparkG.setAttribute('color', new THREE.BufferAttribute(sparkC, 3));
-  S.add(new THREE.Points(sparkG, new THREE.PointsMaterial({ map: sqTex, size: .16, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
-  // 飄落的金葉子
-  const falling = [], fallM = new THREE.MeshStandardMaterial({ color: '#ffd76a', emissive: '#ffae2e', emissiveIntensity: .6, metalness: .4, roughness: .3, side: THREE.DoubleSide });
-  for (let i = 0; i < 14; i++) { const m = add(new THREE.PlaneGeometry(.1, .065), fallM, 0, 0, 0); m.castShadow = false; falling.push({ m, x: TX + (rnd() - .5) * 4, z: TZ + (rnd() - .5) * 3, y: 1 + rnd() * 4, v: .25 + rnd() * .2, ph: rnd() * 6 }); }
-
-  // ---- 花圃（繞著平台）、灌木 ----
-  const flowerCols = ['#f6b6c4', '#fff1c4', '#c9b6e4', '#ffffff', '#f08a6c', '#ffd76a'];
-  for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; if (Math.sin(a) > .9) continue; const r = 3.35 + (i % 3) * .14; add(new THREE.SphereGeometry(.08, 8, 6), std(flowerCols[i % 6]), TX + Math.cos(a) * r, .13, TZ + Math.sin(a) * r).castShadow = false; if (i % 2) add(new THREE.IcosahedronGeometry(.14, 0), std(P.leaf2, { flatShading: true }), TX + Math.cos(a) * (r + .18), .1, TZ + Math.sin(a) * (r + .18)); }
-  // ---- 長椅（面向祝福樹）、路燈 ----
-  for (const [x, z, ry] of [[-3.1, 2.4, .75], [3.1, 2.4, -.75]]) {
-    const bn = new THREE.Group(); bn.position.set(x, 0, z); bn.rotation.y = ry; S.add(bn);
-    for (let k2 = 0; k2 < 3; k2++) add(new THREE.BoxGeometry(1.4, .06, .13), std('#b98552'), 0, .46, -.15 + k2 * .15, bn);
-    for (let k2 = 0; k2 < 2; k2++) add(new THREE.BoxGeometry(1.4, .1, .05), std('#b98552'), 0, .68 + k2 * .17, -.26, bn);
-    for (const s of [-1, 1]) add(new THREE.BoxGeometry(.06, .5, .45), std('#3f3a3a'), s * .6, .24, -.05, bn);
+  // ---- 地面 ----
+  {
+    const g = new THREE.PlaneGeometry(160, 160, 120, 120).rotateX(-Math.PI / 2), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i)));
+    g.computeVertexNormals();
+    const tx = ctex(512, 512, (c, w, h) => { c.fillStyle = '#9c8a3c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = R(); c.fillStyle = v < .4 ? 'rgba(110,90,30,.45)' : v < .75 ? 'rgba(200,170,70,.35)' : 'rgba(240,190,80,.3)'; c.fillRect(R() * w, R() * h, 2, 3 + R() * 4); } });
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(40, 40);
+    const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tx, roughness: .95, color: '#e0c890' }));
+    ground.receiveShadow = true; S.add(occ(ground));
   }
-  const lampBulbs = [];
-  for (const [x, z] of [[-2.7, 3.4], [2.7, 3.4], [-4.6, -2.2], [4.6, -2.2]]) {
-    add(new THREE.CylinderGeometry(.05, .08, 2.4, 10), std('#3f3a3a'), x, 1.2, z);
-    add(new THREE.BoxGeometry(.3, .38, .3), std('#3f3a3a', { transparent: true, opacity: .9 }), x, 2.55, z);
-    lampBulbs.push(add(new THREE.SphereGeometry(.12, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffe3a0', toneMapped: false }), x, 2.55, z));
-    add(new THREE.ConeGeometry(.24, .18, 4), std('#3f3a3a'), x, 2.83, z).rotation.y = Math.PI / 4;
-  }
-  // ---- 木頭立牌：祝福樹 ----
-  const signTex = tex(512, 220, (g, w, h) => { g.fillStyle = '#7a5032'; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill(); g.strokeStyle = '#e8bf5a'; g.lineWidth = 6; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 22); g.stroke(); g.fillStyle = '#fff3d6'; g.font = '900 96px "Noto Serif TC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('祝福樹', w / 2, h * .46); g.fillStyle = '#e8bf5a'; g.font = '700 30px "Noto Serif TC", serif'; g.fillText('BLESSING TREE', w / 2, h * .8); });
-  const SG = new THREE.Group(); SG.position.set(-1.55, 0, 3.0); SG.rotation.y = .25; S.add(SG);
-  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(.04, .05, 1.1, 8), std('#6b4430'), s * .42, .55, 0, SG);
-  add(new THREE.PlaneGeometry(1.05, .45), std('#ffffff', { map: signTex, transparent: true }), 0, 1.0, .03, SG);
-  // ---- 周圍的樹（綠色、秋天的橘黃色）----
-  const ring = [[-7, -4, P.leaf], [-8.5, 0, P.autumn], [-6.5, 4.5, P.leaf2], [-10, -8, P.autumn2], [7, -4, P.autumn], [8.5, .5, P.leaf], [6.8, 5, P.autumn2], [10, -8, P.leaf2], [-3.5, -7.5, P.leaf2], [3.8, -8, P.autumn], [0, -10, P.leaf], [-12, 3, P.leaf], [12, 3, P.autumn]];
-  for (const [x, z, c] of ring) { add(new THREE.CylinderGeometry(.15, .22, 1.5, 8), std('#8a6040'), x, .75, z); for (const [dx, dy, dz, r] of [[0, 2, 0, 1], [.55, 1.7, .2, .7], [-.5, 1.75, -.2, .72], [.1, 2.6, -.1, .65]]) add(new THREE.IcosahedronGeometry(r, 1), std(c, { flatShading: true }), x + dx, dy, z + dz); }
-  for (let i = 0; i < 18; i++) { const a = rnd() * Math.PI * 2, r = 5.5 + rnd() * 3; if (Math.sin(a) > .6) continue; add(new THREE.IcosahedronGeometry(.35 + rnd() * .2, 1), std(rnd() < .5 ? P.leaf : P.leaf2, { flatShading: true }), Math.cos(a) * r, .25, TZ + Math.sin(a) * r); }
 
-  // ---- 小編 ----
-  const ed = chibi({ stand: true, top: '#f08a6c', trim: '#e07658', collar: '#fff6e8', hair: '#4a3228', style: 'bun', accent: '#ffd76a', hold: 'book', accent2: '#3e6b5a', pants: '#5b6f8a' });
-  ed.position.set(1.95, 0, 2.7); ed.scale.setScalar(1.5); ed.rotation.y = Math.atan2(0 - 1.95, 9 - 2.7); S.add(ed);
-
-  const room = K.done([{ name: '小編', head: new THREE.Vector3(1.95, 2.1, 2.7), lines: [
-    '嗨！我是小編，歡迎來到祝福樹。',
-    '樹上掛著的，是大家正在祝福的事情。看到有感覺的，就幫它按個愛心，或留一句祝福的話。',
-    '你的愛心和留言，大家都看得到喔。',
-    '如果有想要被祝福的事情，可以告訴小編，小編會盡量安排的！'
-  ] }], new THREE.Vector3(0, 2.3, 10.2), new THREE.Vector3(0, 2.9, -1.2));
-  // ---- 天上的愛心流星（流心）和一閃一閃的愛心星星 ----
-  const heartTex = tex(128, 128, (g, w, h) => {
-    const heart = (s, col, blur) => { g.save(); g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.beginPath(); const x = w / 2, y = h / 2 + s * .1; g.moveTo(x, y + s * .5); g.bezierCurveTo(x - s, y - s * .15, x - s * .55, y - s, x, y - s * .45); g.bezierCurveTo(x + s * .55, y - s, x + s, y - s * .15, x, y + s * .5); g.fill(); g.restore(); };
-    heart(42, 'rgba(255,255,255,.9)', 22); heart(34, '#ffffff', 4);
+  // ---- 銀杏葉 ----
+  const leafTex = ctex(128, 128, (c, w, h) => {
+    const gr = c.createLinearGradient(0, h * .1, 0, h * .9); gr.addColorStop(0, '#fff2a8'); gr.addColorStop(.55, '#ffcf4a'); gr.addColorStop(1, '#e79a1e');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(w * .5, h * .97); c.lineTo(w * .46, h * .62);
+    c.bezierCurveTo(w * .1, h * .62, w * -.02, h * .3, w * .1, h * .12); c.quadraticCurveTo(w * .28, h * .02, w * .44, h * .1); c.lineTo(w * .5, h * .2); c.lineTo(w * .56, h * .1);
+    c.quadraticCurveTo(w * .72, h * .02, w * .9, h * .12); c.bezierCurveTo(w * 1.02, h * .3, w * .9, h * .62, w * .54, h * .62); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(170,100,10,.35)'; c.lineWidth = 1.2;
+    for (let i = 0; i < 11; i++) { const a = -1.15 + i * .23; c.beginPath(); c.moveTo(w * .5, h * .64); c.lineTo(w * .5 + Math.sin(a) * w * .42, h * .64 - Math.cos(a) * h * .5); c.stroke(); }
   });
-  const skyHeart = (col, op) => new THREE.SpriteMaterial({ map: heartTex, color: col, transparent: true, opacity: op, depthWrite: false, fog: false, toneMapped: false });
-  const heartCols = ['#ff6f91', '#ffc23d', '#fff4e0', '#ff4f7a', '#ffd86b'];
-  const meteors = [];
-  for (let i = 0; i < 18; i++) {
-    const col = heartCols[i % heartCols.length], head = new THREE.Sprite(skyHeart(col, 1)), trail = [];
-    S.add(head);
-    for (let k = 0; k < 9; k++) { const sp = new THREE.Sprite(skyHeart(col, 1)); S.add(sp); trail.push(sp); }
-    meteors.push({ head, trail, t0: -rnd() * 6, wait: 0, life: 1.6 });
-  }
-  const launch = (m, now) => {
-    const dir = rnd() < .5 ? -1 : 1;
-    m.from = new THREE.Vector3(-dir * (3 + rnd() * 9), 7.5 + rnd() * 4, -9 - rnd() * 7);
-    m.vel = new THREE.Vector3(dir * (4.5 + rnd() * 2.5), -(1.8 + rnd() * 1.6), 0);
-    m.size = .7 + rnd() * .55; m.t0 = now; m.life = 1.4 + rnd() * .8; m.wait = .1 + rnd() * 1.4;
+  const leafGeo = new THREE.PlaneGeometry(1, 1).translate(0, .45, 0);
+  const windMat = base => {
+    const m = new THREE.MeshStandardMaterial(base);
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+        #else
+          vec3 ip = vec3(0.0);
+        #endif
+        float sw = sin(uTime * 1.6 + ip.x * .9 + ip.z * .7) * .09 + sin(uTime * 3.1 + ip.y * 2.3) * .05;
+        transformed.x += sw * uv.y; transformed.z += sw * .6 * uv.y;`);
+    };
+    return m;
   };
-  const twinkles = [];
-  for (let i = 0; i < 46; i++) { const sp = new THREE.Sprite(skyHeart(heartCols[i % 5], .8)); const a = rnd() * Math.PI - Math.PI / 2; sp.position.set(Math.sin(a) * (6 + rnd() * 10), 6.5 + rnd() * 5.5, -10 - rnd() * 9); const sz = .36 + rnd() * .36; sp.scale.setScalar(sz); S.add(sp); twinkles.push({ sp, sz, ph: rnd() * 6, sp2: 1 + rnd() * 2 }); }
-  room.props = [{ name: '祝福樹', head: new THREE.Vector3(TX, 1.5, TZ + .3), act: openBlessTree }];
-  room.tipMore = ['，也可以點「祝福樹」送上祝福', ', or tap the Blessing Tree'];
+  const leafMat = windMat({ map: leafTex, alphaTest: .5, side: THREE.DoubleSide, roughness: .55, metalness: .05, emissive: '#ff9d1e', emissiveIntensity: .32 });
+  const leafDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: .5 });
+
+  // ---- 祝福樹（樹幹粗壯） ----
+  const tips = [], hangPts = [];
+  {
+    const geos = [];
+    const barkTex = ctex(256, 256, (c, w, h) => { c.fillStyle = '#6a4428'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.strokeStyle = R() < .5 ? 'rgba(40,24,12,.5)' : 'rgba(150,104,62,.35)'; c.lineWidth = 1 + R() * 2.5; const x = R() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + rand(-8, 8), h * .3, x + rand(-8, 8), h * .7, x + rand(-6, 6), h); c.stroke(); } });
+    barkTex.wrapS = barkTex.wrapT = THREE.RepeatWrapping; barkTex.repeat.set(3, 3);
+    const limb = (start, dir, len, r0, r1, depth) => {
+      const pts = [start.clone()]; let d = dir.clone(), p = start.clone();
+      for (let i = 1; i <= 4; i++) { d.add(new THREE.Vector3(rand(-.18, .18), rand(-.05, .12), rand(-.18, .18))).normalize(); p = p.clone().addScaledVector(d, len / 4); pts.push(p); }
+      const curve = new THREE.CatmullRomCurve3(pts), seg = depth >= 3 ? 14 : 8, rad = depth >= 3 ? 14 : 7;
+      const tg = new THREE.TubeGeometry(curve, seg, 1, rad, false), pos = tg.attributes.position;
+      for (let i = 0; i <= seg; i++) { const t = i / seg, c = curve.getPointAt(t), r = THREE.MathUtils.lerp(r0, r1, t); for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j, v = new THREE.Vector3().fromBufferAttribute(pos, k).sub(c).multiplyScalar(r).add(c); pos.setXYZ(k, v.x, v.y, v.z); } }
+      tg.computeVertexNormals(); geos.push(tg);
+      if (depth >= 0 && depth <= 2) for (const t of [.5, .75, 1]) hangPts.push(curve.getPointAt(t));
+      if (depth <= 0) { if (depth === 0) tips.push(curve.getPointAt(1)); return; }
+      const n = depth === 3 ? 3 : depth === 4 ? 4 : (R() < .5 ? 2 : 3);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rand(-.5, .5), out = depth === 4 ? .95 : .7;
+        const nd = dir.clone().multiplyScalar(depth === 4 ? .55 : .8).add(new THREE.Vector3(Math.cos(a) * out, rand(.15, .55), Math.sin(a) * out * .85)).normalize();
+        const from = curve.getPointAt(depth === 4 ? rand(.82, .95) : rand(.7, 1));
+        limb(from, nd, len * (depth === 4 ? rand(.85, 1.0) : rand(.66, .8)), r1 * 1.05, r1 * .52, depth - 1);
+      }
+    };
+    // 樹根：粗壯、往四周張開
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .2; limb(new THREE.Vector3(0, 1.0, 0), new THREE.Vector3(Math.cos(a) * .9, -.45, Math.sin(a) * .9).normalize(), 1.6, .42, .07, -1); }
+    limb(new THREE.Vector3(0, -.2, 0), new THREE.Vector3(.04, 1, -.02).normalize(), 2.9, .9, .52, 4);
+    const bark = new THREE.Mesh(BGU.mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: barkTex, color: '#8e6544', roughness: .85, emissive: '#2a1406', emissiveIntensity: .2 }));
+    bark.castShadow = true; bark.receiveShadow = true; S.add(occ(bark));
+  }
+  {
+    const per = isMob ? 130 : 230, leaves = new THREE.InstancedMesh(leafGeo, leafMat, tips.length * per);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), c = new THREE.Color();
+    const golds = ['#fff0a0', '#ffd75a', '#ffc53c', '#ffb22e', '#ffe27a', '#f6a623'];
+    let k = 0;
+    for (const tp of tips) for (let i = 0; i < per; i++) {
+      const r = Math.cbrt(R()) * 1.55, th = R() * Math.PI * 2, ph = Math.acos(2 * R() - 1);
+      const p = new THREE.Vector3(tp.x + r * Math.sin(ph) * Math.cos(th), tp.y + r * Math.cos(ph) * .7 + .1, tp.z + r * Math.sin(ph) * Math.sin(th));
+      e.set(rand(-1.2, 1.2), R() * Math.PI * 2, rand(-1.2, 1.2)); q.setFromEuler(e); const sc = rand(.14, .22);
+      m.compose(p, q, s.set(sc, sc, sc)); leaves.setMatrixAt(k, m); leaves.setColorAt(k, c.set(golds[(R() * golds.length) | 0])); k++;
+    }
+    leaves.castShadow = true; leaves.receiveShadow = true; leaves.customDepthMaterial = leafDepth;
+    S.add(occ(leaves, leafTex));
+  }
+  // 樹下的金色落葉
+  {
+    const N = isMob ? 2200 : 4200, carpet = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: .5, side: THREE.DoubleSide, roughness: .7, emissive: '#ff9d1e', emissiveIntensity: .14 }), N);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), c = new THREE.Color(), cols = ['#ffd75a', '#ffc53c', '#f2a82a', '#ffe27a', '#e8942a'];
+    for (let i = 0; i < N; i++) {
+      const r = Math.pow(R(), 1.7) * 7.5 + .6, a = R() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r * .9;
+      e.set(-Math.PI / 2 + rand(-.25, .25), 0, R() * Math.PI * 2); q.setFromEuler(e); const sc = rand(.15, .24);
+      m.compose(new THREE.Vector3(x, groundH(x, z) + .012 + R() * .01, z), q, s.set(sc, sc, sc)); carpet.setMatrixAt(i, m); carpet.setColorAt(i, c.set(cols[(R() * cols.length) | 0]));
+    }
+    carpet.receiveShadow = true; S.add(carpet);
+  }
+  // ---- 金色、會微微發亮的小草 ----
+  {
+    const blade = new THREE.PlaneGeometry(.05, .42, 1, 4).translate(0, .21, 0), bp = blade.attributes.position;
+    for (let i = 0; i < bp.count; i++) { const y = bp.getY(i) / .42; bp.setX(i, bp.getX(i) * (1 - y * .85)); }
+    const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .7, color: '#ffffff' });
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\nvarying float vH;\nvarying vec3 vIP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 ip = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]); vIP = ip;
+        float w = sin(uTime * 1.4 + ip.x * .6 + ip.z * .4) * .5 + sin(uTime * 2.3 + ip.x * 1.7) * .25;
+        vH = uv.y; transformed.x += w * .12 * uv.y * uv.y; transformed.z += w * .06 * uv.y * uv.y;`);
+      sh.fragmentShader = 'uniform float uTime;\nvarying float vH;\nvarying vec3 vIP;\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          diffuseColor.rgb *= mix(vec3(.5,.38,.12), vec3(1.15,.92,.42), vH);`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          float tw = .55 + .45 * sin(uTime * 1.7 + vIP.x * 2.3 + vIP.z * 1.9);
+          totalEmissiveRadiance += vec3(1.0,.68,.18) * vH * vH * (.32 + tw * .28);`);
+    };
+    mat.uniforms = { uTime };
+    const N = isMob ? 9000 : 22000, grass = new THREE.InstancedMesh(blade, mat, N);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
+    let k = 0;
+    while (k < N) {
+      const x = rand(-16, 16), z = rand(-12, 12.5), d = Math.hypot(x, z * 1.1);
+      if (d < 4.2 && R() < .92) continue;
+      if (Math.abs(x) < .9 && z > 3.6) continue;
+      q.setFromEuler(new THREE.Euler(rand(-.25, .25), R() * Math.PI, rand(-.25, .25))); const sc = rand(.7, 1.5) * (d > 9 ? 1.25 : 1);
+      m.compose(new THREE.Vector3(x, groundH(x, z), z), q, s.set(sc, sc * rand(.8, 1.3), sc)); grass.setMatrixAt(k, m); grass.setColorAt(k, c.setHSL(rand(.1, .14), rand(.6, .85), rand(.5, .66))); k++;
+    }
+    grass.receiveShadow = true; S.add(occ(grass));
+  }
+  // ---- 石頭圓環、踏腳石小路 ----
+  {
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#d9c7a6', roughness: .9 }), geo = new THREE.CylinderGeometry(1, 1.05, 1, 9);
+    const add = (x, z, sx, sz, ry) => { const st = new THREE.Mesh(geo, stoneMat); st.position.set(x, groundH(x, z) + .03, z); st.scale.set(sx, .07, sz); st.rotation.y = ry; st.receiveShadow = true; st.castShadow = true; S.add(occ(st)); };
+    for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2; add(Math.cos(a) * 3.6, Math.sin(a) * 3.3, rand(.28, .38), rand(.2, .26), a); }
+    for (let i = 0; i < 9; i++) add(rand(-.15, .15) + Math.sin(i * .7) * .25, 4.4 + i * .82, rand(.32, .42), rand(.24, .3), R() * 3);
+  }
+  // ---- 遠方：金黃色的樹（蓬鬆的樹冠），被霧氣柔化 ----
+  {
+    const tc = ['#ffcf4a', '#f6b23a', '#ffd970', '#eaa236', '#ffc24a', '#f0bd52', '#ffe08a'];
+    const crownGeo = (() => { const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + Math.sin(v.x * 5.1 + v.y * 3.3) * .07 + Math.sin(v.y * 7.3 + v.z * 4.1) * .06 + Math.sin(v.z * 9.7 + v.x * 6.2) * .05; v.multiplyScalar(n); v.y *= .85; p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; })();
+    const trunkGeo = new THREE.CylinderGeometry(.12, .2, 1, 6), trunkMat = new THREE.MeshStandardMaterial({ color: '#5a3c26', roughness: 1 });
+    const crownMats = tc.map(col => new THREE.MeshStandardMaterial({ color: col, roughness: .85, emissive: '#ff9a20', emissiveIntensity: .12 }));
+    for (let i = 0; i < 110; i++) {
+      const a = rand(-Math.PI * .95, -Math.PI * .05), r = rand(14, 46), x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r;
+      if (Math.abs(x) < 7 && z > -16) continue;
+      const y = groundH(x, z), h = rand(2.2, 4.5), cm = crownMats[(R() * crownMats.length) | 0];
+      const tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.set(x, y + h * .3, z); tr.scale.set(1, h * .6, 1); S.add(occ(tr));
+      for (let j = 0; j < 5; j++) { const b = new THREE.Mesh(crownGeo, cm); b.position.set(x + rand(-.8, .8), y + h * .7 + rand(0, .9), z + rand(-.6, .6)); b.scale.setScalar(h * rand(.24, .36)); b.rotation.set(R() * 3, R() * 3, R() * 3); b.castShadow = r < 22; S.add(occ(b)); }
+    }
+  }
+  // ---- 近景垂下來的枝葉 ----
+  {
+    const mk = (start, dir, len, n) => {
+      const curve = new THREE.CatmullRomCurve3([start, start.clone().addScaledVector(dir, len * .5).add(new THREE.Vector3(0, -.25, 0)), start.clone().addScaledVector(dir, len).add(new THREE.Vector3(0, -.6, 0))]);
+      S.add(occ(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, .045, 6), new THREE.MeshStandardMaterial({ color: '#4a2e1a', roughness: 1 }))));
+      const lv = new THREE.InstancedMesh(leafGeo, leafMat, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
+      for (let i = 0; i < n; i++) { const p = curve.getPointAt(.15 + R() * .85).add(new THREE.Vector3(rand(-.35, .35), rand(-.45, .15), rand(-.3, .3))); q.setFromEuler(new THREE.Euler(rand(-1, 1), R() * 6.28, rand(-1, 1))); const sc = rand(.2, .3); m.compose(p, q, s.set(sc, sc, sc)); lv.setMatrixAt(i, m); lv.setColorAt(i, c.set(R() < .5 ? '#ffc23a' : '#ffdc6a')); }
+      S.add(occ(lv, leafTex));
+    };
+    mk(new THREE.Vector3(-5.6, 6.4, 7.6), new THREE.Vector3(1, -.2, -.15).normalize(), 3.6, 140);
+    mk(new THREE.Vector3(5.4, 6.8, 7.0), new THREE.Vector3(-1, -.25, -.1).normalize(), 3.0, 110);
+  }
+  // ---- 飄落的葉子、光裡的小光點 ----
+  const FALL_N = isMob ? 90 : 170;
+  const falling = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: .5, side: THREE.DoubleSide, roughness: .5, emissive: '#ffa32a', emissiveIntensity: .45 }), FALL_N);
+  const fallD = [...Array(FALL_N)].map(() => ({ x: rand(-6, 6), y: rand(.2, 7.5), z: rand(-4, 8), v: rand(.25, .5), ph: R() * 6.28, sp: rand(1, 2.4), sc: rand(.15, .24) }));
+  S.add(falling);
+  const MOTE_N = 420, moteGeo = new THREE.BufferGeometry(), moteP = new Float32Array(MOTE_N * 3), moteD = [...Array(MOTE_N)].map(() => ({ x: rand(-7, 7), y: rand(.3, 7), z: rand(-4, 9), ph: R() * 6.28 }));
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(moteP, 3));
+  const softTex = ctex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,240,190,1)'); g.addColorStop(.3, 'rgba(255,210,130,.45)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ map: softTex, size: .09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffe0a0', fog: false }));
+  S.add(motes);
+
+  // ---- 木頭立牌：祝福樹＋已有幾份祝福 ----
+  let total = 0;
+  const signCv = document.createElement('canvas'); signCv.width = 512; signCv.height = 260;
+  const signTex = new THREE.CanvasTexture(signCv); signTex.colorSpace = THREE.SRGBColorSpace; signTex.anisotropy = 8;
+  const drawSign = () => { const g = signCv.getContext('2d'), w = 512, h = 260; g.clearRect(0, 0, w, h); g.fillStyle = '#6e4628'; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill(); g.strokeStyle = '#e8bf5a'; g.lineWidth = 6; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 22); g.stroke(); g.fillStyle = '#fff3d6'; g.font = '900 92px "Noto Serif TC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('祝福樹', w / 2, h * .36); g.fillStyle = '#e8bf5a'; g.font = '700 26px "Noto Serif TC", serif'; g.fillText('BLESSING TREE', w / 2, h * .62); g.fillStyle = '#ffe9a8'; g.font = '700 34px "Noto Serif TC", serif'; g.fillText(total ? `已有 ${total} 份祝福` : '等你送上第一份祝福', w / 2, h * .82); signTex.needsUpdate = true; };
+  drawSign();
+  {
+    const SG = new THREE.Group(), sx = -2.5, sz = 5.4; SG.position.set(sx, groundH(sx, sz), sz); SG.rotation.y = .35; S.add(SG);
+    const postM = new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: .9 });
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.04, .05, 1.15, 8), postM); p.position.set(s * .45, .57, 0); p.castShadow = true; SG.add(p); }
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .56), new THREE.MeshStandardMaterial({ map: signTex, transparent: true, roughness: .8, emissive: '#ffffff', emissiveMap: signTex, emissiveIntensity: .18 }));
+    board.position.set(0, 1.05, .03); SG.add(board);
+  }
+
+  // ---- 小編：站在小路旁邊 ----
+  const ed = chibi({ stand: true, top: '#f08a6c', trim: '#e07658', collar: '#fff6e8', hair: '#4a3228', style: 'bun', accent: '#ffd76a', hold: 'book', accent2: '#3e6b5a', pants: '#5b6f8a' });
+  const EX = 2.5, EZ = 5.3; ed.position.set(EX, groundH(EX, EZ), EZ); ed.scale.setScalar(1.25); ed.rotation.y = Math.atan2(.3 - EX, 13.2 - EZ);
+  ed.traverse(o => { if (o.isMesh) { o.castShadow = true; } }); S.add(ed);
+  const edLight = new THREE.PointLight('#ffe2b8', 3, 4, 1.6); edLight.position.set(EX + .4, 1.9, EZ + 1); S.add(edLight);
+
+  // ---- 金色祝福卡 ----
+  const cardTex = ctex(256, 384, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#fff5c8'); g.addColorStop(.35, '#ffd766'); g.addColorStop(.7, '#f2b23a'); g.addColorStop(1, '#ffe08a');
+    c.fillStyle = g; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 22); c.fill();
+    c.strokeStyle = '#9a6414'; c.lineWidth = 6; c.beginPath(); c.roundRect(22, 22, w - 44, h - 44, 14); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); c.roundRect(32, 32, w - 64, h - 64, 10); c.stroke();
+    c.fillStyle = '#9a6414'; for (const [x, y] of [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]]) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }
+    c.fillStyle = '#6e400c'; c.font = '900 68px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('祝', w / 2, h * .36); c.fillText('福', w / 2, h * .58);
+    c.font = '700 22px "Noto Serif TC", serif'; c.fillStyle = '#9a6414'; c.fillText('BLESSING', w / 2, h * .8);
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, 46, 9, 0, 7); c.fill(); c.strokeStyle = '#9a6414'; c.lineWidth = 3; c.stroke();
+  });
+  const cardGeo = new THREE.PlaneGeometry(.36, .54).translate(0, -.27, 0);
+  const stringMat = new THREE.LineBasicMaterial({ color: '#e8c070', transparent: true, opacity: .85 });
+  const tipMinY = Math.min(...tips.map(p => p.y));
+  const slots = hangPts.filter(p => p.z > -1.2 && p.y > tipMinY - 1.4 && p.y < tipMinY + 1.6 && Math.abs(p.x) < 5).sort((a, b) => (a.y - a.z * .6 + R() * .8) - (b.y - b.z * .6 + R() * .8));
+  for (let i = slots.length - 1; i >= 0; i--) for (let j = 0; j < i; j++) if (slots[i].distanceTo(slots[j]) < .55) { slots.splice(i, 1); break; }
+  const cards = [];
+  const hangCard = fresh => {
+    if (cards.length >= slots.length) return null;
+    const p = slots[cards.length], drop = rand(.35, .7), g = new THREE.Group(); g.position.copy(p); S.add(g);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, -drop, 0)]), stringMat));
+    const pivot = new THREE.Group(); pivot.position.y = -drop; g.add(pivot);
+    const card = new THREE.Mesh(cardGeo, new THREE.MeshStandardMaterial({ map: cardTex, emissiveMap: cardTex, emissive: '#ffffff', emissiveIntensity: 1.1, roughness: .35, metalness: .3, side: THREE.DoubleSide })); card.castShadow = true; pivot.add(card);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .5, fog: false })); halo.position.y = -.27; halo.scale.setScalar(1.2); pivot.add(halo);
+    occ(card);
+    const cd = { g, pivot, card, halo, ph: R() * 6.28, born: fresh ? -1 : 0 }; cards.push(cd); return cd;
+  };
+  const setCount = n => { total = n; while (cards.length < Math.min(n, slots.length)) hangCard(false); drawSign(); };
+
+  // ---- 送上祝福：光從你這邊飛到樹上，掛上新的祝福卡，「叮」 ----
+  const flights = [];
+  let bloomBoost = 0;
+  const chime = () => { try { const A = chime.ctx || (chime.ctx = new (window.AudioContext || window.webkitAudioContext)()), t0 = A.currentTime; [1318.5, 1975.5, 2637, 3951].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + i * .08); g.gain.linearRampToValueAtTime(.11 / (i + 1), t0 + i * .08 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .08 + 1.8); o.connect(g).connect(A.destination); o.start(t0 + i * .08); o.stop(t0 + i * .08 + 1.9); }); } catch (e) {} };
+  const sendBless = () => {
+    total++; drawSign();
+    const cd = hangCard(true); if (!cd) return; cd.g.visible = false;
+    const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: '#fff2c8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.2, 2) }));
+    S.add(orb, core);
+    const trail = [...Array(14)].map(() => { const t = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: '#ffd890', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); S.add(t); return t; });
+    const to = new THREE.Vector3(); cd.card.getWorldPosition(to); to.y -= .27;
+    flights.push({ orb, core, trail, cd, from: new THREE.Vector3(1.2, 1.4, 10.4), to, t0: performance.now() / 1000, hist: [] });
+  };
+
+  // ---- 「送上祝福」按鈕：打開原本的祝福樹（事件、愛心、留言） ----
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'room-btn park-send'; btn.hidden = true;
+  btn.innerHTML = '送上祝福';
+  btn.onclick = () => openBlessTree();
+  $('#scene').appendChild(btn);
+
+  // ---- 電影感的後製：光束 → 發光暈開 → 調色、暗角、顆粒 ----
+  let composer = null, occRT = null, godRays = null, bloom = null, cw = 0, ch = 0;
+  const makeComposer = () => {
+    occRT = new THREE.WebGLRenderTarget(2, 2);
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(S, cam));
+    godRays = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, tOcc: { value: occRT.texture }, uSun: { value: new THREE.Vector2(.5, .5) }, uExposure: { value: .2 }, uDecay: { value: .955 }, uDensity: { value: .85 }, uWeight: { value: .3 }, uOn: { value: 1 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse, tOcc; uniform vec2 uSun; uniform float uExposure, uDecay, uDensity, uWeight, uOn; varying vec2 vUv;
+        void main(){ vec4 base = texture2D(tDiffuse, vUv); vec2 tc = vUv, delta = (vUv - uSun) * uDensity / 80.0; float ill = 1.0; vec3 acc = vec3(0.0);
+          for (int i = 0; i < 80; i++) { tc -= delta; acc += texture2D(tOcc, tc).rgb * ill * uWeight; ill *= uDecay; }
+          gl_FragColor = vec4(base.rgb + acc * uExposure * uOn * vec3(1.0, .8, .52), base.a); }`
+    });
+    composer.addPass(godRays);
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .55, .7, .82);
+    composer.addPass(bloom);
+    composer.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, uTime },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+        void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
+          c = mix(vec3(l), c, 1.15); c = c * c * (3.0 - 2.0 * clamp(c, 0.0, 1.0)) * .35 + c * .65;
+          c *= mix(vec3(.9,.86,1.02), vec3(1.05,.99,.9), smoothstep(.0,.9,l));
+          float d = distance(vUv, vec2(.5, .55)); c *= 1.0 - smoothstep(.42, 1.0, d) * .6;
+          c += (h(vUv * 1000.0 + uTime) - .5) * .018; gl_FragColor = vec4(c, 1.0); }`
+    }));
+    composer.addPass(new OutputPass());
+  };
+  const swap = [];
+  const renderOcclusion = () => {
+    const fogWas = S.fog; S.fog = null;
+    sky.visible = false; motes.visible = false; falling.visible = false; sunOcc.visible = true; cards.forEach(c => c.halo.visible = false);
+    for (const o of occluders) { swap.push(o.material); o.material = o.userData.occMat; }
+    const bg = S.background; S.background = new THREE.Color(0);
+    renderer.setRenderTarget(occRT); renderer.clear(); renderer.render(S, cam); renderer.setRenderTarget(null);
+    for (let i = occluders.length - 1; i >= 0; i--) occluders[i].material = swap.pop();
+    S.background = bg; sky.visible = true; motes.visible = true; falling.visible = true; sunOcc.visible = false; cards.forEach(c => c.halo.visible = true);
+    S.fog = fogWas;
+  };
+  const sunNDC = new THREE.Vector3();
+
+  const room = { scene: S, cam, base: new THREE.Vector3(.3, 1.5, 13.4), look: new THREE.Vector3(0, 4.35, 0), npcs: [{ name: '小編', head: new THREE.Vector3(EX, groundH(EX, EZ) + 1.78, EZ), lines: [
+    '嗨！我是小編，歡迎來到祝福樹。',
+    '樹上每一張發光的金色祝福卡，都是一份大家送出的祝福。',
+    '按下面的「送上祝福」，就可以看看大家正在祝福的事情，幫它按個愛心，或留一句祝福的話。',
+    '你送出的祝福，會變成一道光飛到樹上，掛成一張新的祝福卡喔！',
+    '如果有想要被祝福的事情，可以告訴小編，小編會盡量安排的！'
+  ] }] };
+  cam.position.copy(room.base); cam.lookAt(room.look);
+  room.props = [{ name: '祝福樹', head: new THREE.Vector3(0, 2.2, .9), act: openBlessTree }];
+  room.tipMore = ['，也可以按「送上祝福」', ', or tap “Send a blessing”'];
   room.push = 1.3;
+  room.btnEl = btn;
+  room.sendBless = sendBless;
+  room.onEnter = async () => {
+    try {
+      const res = await fetch('/api/bless?visitor=' + encodeURIComponent(btVisitor), { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const evs = (await res.json()).events || [];
+      setCount(evs.reduce((n, e) => n + (e.likes || 0) + ((e.comments || []).length), 0));
+    } catch (e) { if (!total) setCount(24); } // 本機預覽連不到資料庫：先掛 24 張示範
+  };
+  const tM = new THREE.Matrix4(), tQ = new THREE.Quaternion(), tS = new THREE.Vector3(), tP = new THREE.Vector3(), tE = new THREE.Euler();
   let lastT = 0;
   room.update = t => {
-    const dt = Math.min(.1, Math.max(0, t - lastT)); lastT = t;
+    const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t; uTime.value = t;
     chibiTick(ed, t, dt);
-    tree.leaves.material.emissiveIntensity = .5 + Math.sin(t * 1.3) * .08;
-    tree.halos.forEach(h => h.sp.material.opacity = h.o * (.8 + Math.sin(t * 1.4 + h.ph) * .2));
-    tree.tags.forEach(tg => { tg.g.rotation.z = Math.sin(t * 1.2 + tg.ph) * .12; tg.g.rotation.y = Math.sin(t * .7 + tg.ph) * .4; });
-    sparks.forEach((s, i) => { const y = (s.y + t * s.v) % 6.2; sparkP[i * 3] = TX + Math.cos(s.a + t * .05) * s.r; sparkP[i * 3 + 1] = .2 + y; sparkP[i * 3 + 2] = TZ + Math.sin(s.a + t * .05) * s.r * .8; const k2 = .55 + Math.sin(t * 3 + s.ph) * .45; sparkC[i * 3] = k2; sparkC[i * 3 + 1] = k2 * .88; sparkC[i * 3 + 2] = k2 * .6; });
-    sparkG.attributes.position.needsUpdate = true; sparkG.attributes.color.needsUpdate = true;
-    falling.forEach(f => { f.y -= f.v * dt; if (f.y < .2) { f.y = 3.5 + Math.random() * 1.5; f.x = TX + (Math.random() - .5) * 4; f.z = TZ + (Math.random() - .5) * 3; } f.m.position.set(f.x + Math.sin(t * 1.5 + f.ph) * .3, f.y, f.z + Math.cos(t * 1.1 + f.ph) * .2); f.m.rotation.set(t * 2 + f.ph, t * 1.3, t + f.ph); });
-    mists.forEach(m => { m.sp.position.x = TX + Math.cos(m.a + t * .03) * m.r; m.sp.position.z = TZ + Math.sin(m.a + t * .03) * m.r; m.sp.material.opacity = .45 + Math.sin(t * .6 + m.ph) * .12; });
-    treeL.intensity = 13 + Math.sin(t * 1.4) * 1.5;
-    // 流心：從天上斜斜劃過，後面拖著一串越來越小的愛心
-    meteors.forEach(m => {
-      if (!m.from) launch(m, t + rnd() * 4); else if (t - m.t0 > m.life + m.wait) launch(m, t);
-      const k = (t - m.t0) / m.life, on = k >= 0 && k <= 1;
-      const fade = on ? Math.min(1, k * 6, (1 - k) * 4) : 0;
-      m.head.visible = on; m.trail.forEach(sp => sp.visible = on);
-      if (!on) return;
-      const p = m.from.clone().addScaledVector(m.vel, t - m.t0);
-      m.head.position.copy(p); m.head.scale.setScalar(m.size); m.head.material.opacity = fade;
-      m.trail.forEach((sp, j) => { const back = (j + 1) * .07; sp.position.copy(p).addScaledVector(m.vel, -back); sp.scale.setScalar(m.size * (1 - (j + 1) / 11)); sp.material.opacity = fade * (1 - (j + 1) / 10) * .85; });
+    fallD.forEach((f, i) => {
+      f.y -= f.v * dt; if (f.y < groundH(f.x, f.z) + .05) { f.y = rand(5.5, 7.5); f.x = rand(-5, 5); f.z = rand(-3, 7); }
+      tP.set(f.x + Math.sin(t * .8 + f.ph) * .6, f.y, f.z + Math.cos(t * .6 + f.ph) * .4); tE.set(t * f.sp + f.ph, t * f.sp * .7, Math.sin(t * 1.3 + f.ph) * 1.2); tQ.setFromEuler(tE);
+      tM.compose(tP, tQ, tS.set(f.sc, f.sc, f.sc)); falling.setMatrixAt(i, tM);
     });
-    twinkles.forEach(w => { const k = .5 + Math.sin(t * w.sp2 + w.ph) * .5; w.sp.scale.setScalar(w.sz * (.6 + k * .6)); w.sp.material.opacity = .25 + k * .7; });
+    falling.instanceMatrix.needsUpdate = true;
+    moteD.forEach((m, i) => { moteP[i * 3] = m.x + Math.sin(t * .3 + m.ph) * .4; moteP[i * 3 + 1] = m.y + Math.sin(t * .5 + m.ph * 2) * .25; moteP[i * 3 + 2] = m.z + Math.cos(t * .27 + m.ph) * .3; });
+    moteGeo.attributes.position.needsUpdate = true;
+    const nowS = performance.now() / 1000;
+    cards.forEach(cd => {
+      cd.pivot.rotation.z = Math.sin(t * 1.1 + cd.ph) * .09; cd.pivot.rotation.y = Math.sin(t * .5 + cd.ph) * .7;
+      let k = .5 + Math.sin(t * 1.8 + cd.ph * 3) * .5; k = k * k * k;
+      cd.card.material.emissiveIntensity = .9 + k * .8; cd.halo.material.opacity = .32 + k * .45; cd.halo.scale.setScalar(1.1 + k * .4);
+      if (cd.born > 0) { const e = nowS - cd.born, pop = e < .7 ? 1 + Math.sin(e / .7 * Math.PI) * .8 : 1; cd.pivot.scale.setScalar(pop); cd.card.material.emissiveIntensity += Math.max(0, 1.5 - e) * 1.2; cd.halo.scale.multiplyScalar(1 + Math.max(0, 1.2 - e) * 1.6); }
+    });
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i], e = (nowS - f.t0) / 2.4;
+      if (e >= 1) { [f.orb, f.core, ...f.trail].forEach(o => o.removeFromParent()); f.cd.g.visible = true; f.cd.born = nowS; bloomBoost = 1; chime(); flights.splice(i, 1); continue; }
+      const k = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2, mid = f.from.clone().lerp(f.to, .45).add(new THREE.Vector3(Math.sin(f.t0 * 7) * 1.6, 2.6, 0));
+      const p = f.from.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(mid, 2 * k * (1 - k)).addScaledVector(f.to, k * k);
+      f.orb.position.copy(p); f.core.position.copy(p); f.orb.scale.setScalar(.6 + Math.sin(t * 24) * .06);
+      f.hist.unshift(p.clone()); if (f.hist.length > 42) f.hist.pop();
+      f.trail.forEach((s, j) => { s.position.copy(f.hist[Math.min(f.hist.length - 1, j * 3)]); s.scale.setScalar(.55 * (1 - j / 15)); s.material.opacity = .75 * (1 - j / 14); });
+    }
+    bloomBoost = Math.max(0, bloomBoost - dt * .8);
+    treeGlow.intensity = 18 + Math.sin(t * 1.3) * 2 + bloomBoost * 6;
+  };
+  // 這個場景自己畫（有後製）
+  room.render = () => {
+    if (!composer) makeComposer();
+    const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+    if (sz.x !== cw || sz.y !== ch) { cw = sz.x; ch = sz.y; composer.setPixelRatio(pr); composer.setSize(cw, ch); occRT.setSize(Math.round(cw * pr / 2), Math.round(ch * pr / 2)); bloom.setSize(Math.round(cw / 2), Math.round(ch / 2)); }
+    bloom.strength = .55 + bloomBoost * .18;
+    sunNDC.copy(SUN).project(cam); godRays.uniforms.uSun.value.set(sunNDC.x * .5 + .5, sunNDC.y * .5 + .5); godRays.uniforms.uOn.value = sunNDC.z < 1 ? 1 : 0;
+    renderOcclusion();
+    composer.render();
   };
   return room;
 }
+
 
 /* =========================================================
    祝福樹：事件（只有管理者能新增）＋大家按愛心、留言；資料存在部落格的資料庫
@@ -6858,7 +7146,12 @@ function openBlessTree() {
   btLoad();
   setTimeout(() => $('#btClose').focus({ preventScroll: true }), 30);
 }
-function closeBlessTree() { $('#blessTree').hidden = true; }
+function closeBlessTree() {
+  $('#blessTree').hidden = true;
+  // 剛剛送出的祝福，一份一份變成光飛到樹上
+  const n = BT.pendingLights || 0; BT.pendingLights = 0;
+  if (n && SC.room && SC.room.sendBless) for (let i = 0; i < Math.min(n, 5); i++) setTimeout(() => SC.room.sendBless(), 300 + i * 650);
+}
 async function btLoad() {
   BT.state = 'loading'; btRender();
   try {
@@ -6907,7 +7200,7 @@ async function btLike(id, btn) {
     const res = await fetch('/api/bless/like', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: id, visitor: btVisitor }) });
     const d = await res.json(); if (!res.ok) throw new Error(d.error);
     ev.liked = d.liked; ev.likes = d.likes; btRender();
-    if (d.liked) btGive('like', id);
+    if (d.liked) { btGive('like', id); BT.pendingLights = (BT.pendingLights || 0) + 1; }
   } catch (e) { ev.liked = !ev.liked; ev.likes += ev.liked ? 1 : -1; btRender(); }
 }
 // 按讚得到「友誼」卡、留言得到「美德」卡；同一件事各送一次，放進下面「手上的卡片」
@@ -6941,6 +7234,7 @@ async function btComment(id, f) {
     const ev = BT.events.find(e => e.id === id); if (ev && d.comment) ev.comments.push(d.comment);
     btRender();
     btGive('cmt', id);
+    BT.pendingLights = (BT.pendingLights || 0) + 1;
   } catch (e) { err.textContent = e.message === 'Failed to fetch' ? '現在連不上，等一下再試試' : e.message; btn.disabled = false; }
 }
 
