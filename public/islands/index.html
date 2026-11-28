@@ -5038,7 +5038,7 @@ function buildClsRoom() {
     { name: '愛', seat: 0, o: { top: '#f2b8a8', trim: '#e0907a', collar: '#fbf1e2', hair: '#5a3a2a', style: 'bun', accent: P.terra, hold: 'heart', pants: '#8a6a7a' },
       lines: ['歡迎回來！今天過得好嗎？', '我是「愛」。那一盞燈的成份就是愛，累了就來這裡坐一下吧。'] },
     { name: '光', seat: 2, o: { top: P.mustard, collar: '#fbf1e2', hair: '#d9a24e', style: 'short', hold: 'lantern', pants: '#5b6f8a' },
-      lines: ['嗨！我是「光」。', '走到哪裡，都可以替別人亮一點點。桌上那本書，會收著你拿到的祝福卡喔。'] },
+      lines: ['嗨！我是「光」。', '走到哪裡，都可以替別人亮一點點。桌上那本書，會收著你拿到的祝福卡喔。', '唯有黑暗，才見光明。即使內心黯淡無光，只要明白就有曙光，一線生機，即從而起。'] },
     { name: '良知', seat: 1, o: { top: P.sage, trim: '#6f8f6b', hair: '#e4dfd6', style: 'elder', glasses: true, beard: true, hold: 'book', accent: '#3e6b5a', pants: '#6b5a4a', skin: '#efc6a6' },
       lines: ['我是「良知」。知道做不到，就是不知道。', '去人間好好體驗吧。每一個選擇都算數，慢慢來。'] }
   ];
@@ -8105,5 +8105,6 @@ function buildUI() {
   matchMedia('(max-width: 800px)').addEventListener?.('change', e => { isMobile = e.matches; syncSide(); dirty = true; });
 }
 </script>
+
 
 </html>
