@@ -1083,8 +1083,9 @@ const DATA = {
         { id:'cls4', model:'clock', name:'時間的鐘|Clock of Time', desc:'每一個選擇都算數。|Every choice counts.' }
       ]},
     { id:'hom', icon:'家', q:-1, r:0, name:'家裡|Home', color:'#f2b5c6', ground:'#f6e3dc', pattern:'speckle', tree:'maple',
-      scene:{ type:'story', meta:'家裡 · 3 個故事|Home · 3 stories', stories:[
+      scene:{ type:'story', meta:'家裡 · 4 個故事|Home · 4 stories', stories:[
         { story:'mobile-game', meta:'學生時期 · 17 歲 · 你的房間|Student · age 17 · your room' },
+        { story:'new-phone', meta:'學生時期 · 17 歲 · 女青少年|Student · age 17 · teen girl' },
         { story:'fake-prosecutor', meta:'家裡 · 爺爺|Home · Grandpa' },
         { story:'grandma-memory', meta:'家裡 · 奶奶|Home · Grandma' } ] },
       summary:'晚上十一點的手遊排位賽。|An 11 p.m. ranked match.',
@@ -1218,7 +1219,9 @@ const GAME = {
     guangming: { name:'光明', quote:'當你內心黯淡無光，只要明白就有曙光，一線生機，即從而起。' },
     tashi: { name:'踏實', quote:'台上十分鐘，台下十年功。讓每天收集的點點滴滴成為實在的平安。' },
     pingan: { name:'平安', quote:'透過這樣的傳承，將不安的元素轉化成面對的勇氣。人間的四觀，平安最好。' },
-    jiankang: { name:'健康', quote:'天下沒有白吃的午餐，要怎麼收穫就要怎麼耕耘。' }
+    jiankang: { name:'健康', quote:'天下沒有白吃的午餐，要怎麼收穫就要怎麼耕耘。' },
+    minrui: { name:'敏銳', quote:'敏銳能觀照需求，降低貪念的影響，進而減輕負擔的發生。' },
+    xingfu: { name:'幸福', quote:'比較是幸福的殺手，幸與不幸，一體兩面，眼界放開了處處是幸福。' }
   },
   chapters: {
     'stock-guru': {
@@ -1359,6 +1362,37 @@ const GAME = {
           result: '聊天室安靜了一下，接著有人打：「好，守住！」大家退回主堡，一起擋下最後一波。雖然最後還是差一點點沒贏，夜貓戰神卻打了：「……抱歉啦，是我衝太快。」' + '\n\n' +
             '接著他傳來好友邀請。後來你們每天晚上一起排，才發現他也是高二，還住在同一個城市。一年後，你們一起打上了最高的牌位。',
           merit: 2, cards: ['youyi'] }
+      ]
+    },
+    'new-phone': {
+      hint: { quote: '敏銳能觀照需求，降低貪念的影響，進而減輕負擔的發生。', source: '戴戴筆記第五回（對應敏銳）' },
+      title: '大家都換新手機了',
+      text:
+        '你今年高二，念廣告設計科。下課時間，班上好幾個同學都拿出剛買的 iPhone 18 Pro Max，圍在一起比誰拍的照片比較美。\n\n' +
+        '你的手機是國中時買的，用了快四年。打電話、傳訊息、查資料、拍照，都還很正常，只是邊角有點刮傷。\n\n' +
+        '同學瞄了一眼：「你那支還能用喔？好有古早味。」大家都笑了。你也跟著笑，手卻默默把手機收進口袋。\n\n' +
+        '回到家，你打開存錢筒——壓歲錢加上暑假打工，剛好存了一萬五。可是你也想到，老師說下學期要做動態設計，你那台舊筆電一開設計軟體就卡住，上次作業轉檔轉了兩個小時。',
+      epilogue:
+        '那天晚上，你想起這個月收到的兩張祝福卡。\n\n' +
+        '「敏銳」：知道自己真實需要的是什麼，而不是一味地想要最好的。敏銳能觀照需求，降低貪念的影響，進而減輕負擔的發生。\n\n' +
+        '「幸福」：比較是幸福的殺手，幸與不幸，一體兩面，眼界放開了處處是幸福。\n\n' +
+        '不是不能買新的，而是不要「盲目」地追求更好、最好。真的有需要，就好好規劃：多比價，或只買需要的零件來升級。',
+      epilogueSource: { label: '戴戴筆記第五回（對應敏銳）、第十八回（對應幸福）' },
+      choices: [
+        { text: '不想再被笑了。拿出全部存款，再跟爸媽吵著辦分期，買一支 iPhone 18 Pro Max。',
+          result: '你把新手機拿到學校，大家「哇」了一整天。可是才過兩個禮拜，同學們又在聊別的東西，好像沒有人記得你換了手機。' + '\n\n' +
+            '期末要交動態設計作品，你的舊筆電還是一直當機，作品做到一半檔案壞掉，只能交出半成品。每個月還要從零用錢裡扣分期，連跟同學出去吃飯都不敢。',
+          merit: -2, realm: 'ghost',
+          karma: '第二年，同學們又換上了 iPhone 19。你看著手上還沒繳完分期的手機，第一次發現：追著「最好」跑，永遠追不到盡頭。' },
+        { text: '手機功能都正常，就繼續用。同學說什麼，笑一笑就好，錢先存起來。',
+          result: '你拿出手機，大方地說：「它陪我四年了，拍照還是很清楚喔。」說完幫大家拍了一張合照，照片傳到群組，大家都說拍得好看。' + '\n\n' +
+            '你發現，沒有人真的在意你用哪一支手機。那個下午，你不再把手機藏起來，心裡輕鬆了好多。',
+          merit: 2, cards: ['xingfu'] },
+        { text: '先想清楚：自己真正需要的是什麼？列出來，多比價，只升級真正卡住的地方。',
+          result: '你拿出一張紙寫下來：手機——打電話、傳訊息、拍照都正常，不用換。真正卡住的，是做設計的筆電。' + '\n\n' +
+            '你請教老師和學長姐，才知道舊筆電只要加記憶體、換一顆固態硬碟就夠用了。你上網比了好幾家價錢，只花了四千多塊，筆電開設計軟體再也不卡。' + '\n\n' +
+            '剩下的錢，你存起來，等以後真的需要更好的顯示卡時再用。期末作品，你拿了全班最高分。',
+          merit: 2, cards: ['minrui'] }
       ]
     },
     'med-website': {
@@ -4019,8 +4053,12 @@ const FAMILY = {
     { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], lines: ['回來啦？今天過得怎麼樣？', '爸爸的故事還在寫，之後再來找我聊聊。'] },
     { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], lines: ['這束花是今天在市場買的，好看嗎？', '媽媽的故事還在寫，之後再來找我。'] },
     // stories：這個人的故事書架。要新增故事，就多加一筆 { story: '故事代號', intro: '一句話介紹' }（title 可以另外取名，不填就用故事本來的名字）
-    { id: 'teen', name: '青少年', box: [301, 454, 500, 650], tag: [582, 470], stories: [
+    { id: 'teen', name: '男青少年', box: [301, 454, 500, 650], tag: [582, 470], stories: [
       { story: 'mobile-game', intro: '' }
+    ] },
+    // 女青少年：只在 3D 客廳裡（合影照片裡兩個青少年是同一張圖，所以沒有 box）
+    { id: 'teen_g', name: '女青少年', stories: [
+      { story: 'new-phone', intro: '' }
     ] },
     { id: 'gl', name: '小朋友', box: [127, 731, 284, 364], tag: [270, 734], lines: ['你看！我的小兔子叫棉花糖！', '小朋友的故事還在寫，先陪我玩一下嘛～'] },
     { id: 'by', name: '小朋友', box: [763, 776, 233, 324], tag: [880, 779], lines: ['噗噗——我的小車車跑最快！', '小朋友的故事還在寫，先陪我玩車車吧！'] }
@@ -4039,7 +4077,7 @@ function famLoadAlpha(p, img) {
 function famWho(e) {
   const stage = $('#famStage').getBoundingClientRect(), [vx, vy, vw, vh] = FAMILY.view;
   const px = vx + (e.clientX - stage.left) / stage.width * vw, py = vy + (e.clientY - stage.top) / stage.height * vh;
-  for (const p of [...FAMILY.people].reverse()) {
+  for (const p of FAMILY.people.filter(q => q.box).reverse()) {
     const [x, y, w, h] = p.box, a = famAlpha[p.id];
     if (px < x || py < y || px >= x + w || py >= y + h || !a) continue;
     const ix = Math.floor((px - x) / w * a.w), iy = Math.floor((py - y) / h * a.h);
@@ -4054,10 +4092,11 @@ function famHover(p) {
 function openFamily(isl) {
   const box = $('#famPick'), stage = $('#famStage'), [vx, vy, vw, vh] = FAMILY.view;
   const pct = (v, o, s) => ((v - o) / s * 100).toFixed(2) + '%';
-  stage.innerHTML = FAMILY.people.map(p => {
+  const ppl = FAMILY.people.filter(p => p.box); // 合影照片裡有的人
+  stage.innerHTML = ppl.map(p => {
     const [x, y, w, h] = p.box;
     return `<img class="fam-img" data-fam="${p.id}" src="${famSrc(p)}" alt="" draggable="false" style="left:${pct(x, vx, vw)};top:${pct(y, vy, vh)};width:${pct(w + vx, vx, vw)};height:${pct(h + vy, vy, vh)}">`;
-  }).join('') + FAMILY.people.map(p =>
+  }).join('') + ppl.map(p =>
     `<button class="fam-tag" data-fam="${p.id}" style="left:${pct(p.tag[0], vx, vw)};top:${pct(p.tag[1], vy, vh)}">${esc(p.name)}</button>`).join('');
   stage.querySelectorAll('.fam-img').forEach(img => {
     const p = FAMILY.people.find(q => q.id === img.dataset.fam);
@@ -7437,7 +7476,7 @@ function buildFamilyHome() {
     { id: 'gpa', o: { top: '#3f4f72', trim: '#33415f', collar: '#efe2cf', hair: '#d9d4cc', style: 'elder', glasses: true, hold: 'mug', pants: '#7d6a58', skin: '#efc6a6' }, x: AX, y: .46, z: AZ, s: 1.2, face: [.2, 2] },
     { id: 'gma', o: { top: '#b99ac0', trim: '#a586ad', collar: '#fbf3e6', hair: '#cfcac4', style: 'bob', pants: '#6b5a6e', skin: '#f0caa9' }, x: SX - .95, y: .56, z: SZ + .1, s: 1.12 },
     { id: 'teen', o: { top: '#2f3448', collar: '#d9dce6', hair: '#2b2422', style: 'short', hold: 'phone', pants: '#6f86a8' }, x: SX - .05, y: .56, z: SZ + .1, s: 1.1 },
-    { id: 'teen', o: { top: '#f3e7d6', trim: '#e8d6bd', collar: '#9fb4cf', hair: '#4a3228', style: 'long', pants: '#55688f' }, x: SX + .82, y: .56, z: SZ + .1, s: 1.08 },
+    { id: 'teen_g', o: { top: '#f3e7d6', trim: '#e8d6bd', collar: '#9fb4cf', hair: '#4a3228', style: 'long', pants: '#55688f' }, x: SX + .82, y: .56, z: SZ + .1, s: 1.08 },
     { id: 'dad', o: { stand: true, top: '#2f3448', collar: '#454b63', hair: '#2b2422', style: 'short', pants: '#b39a7a' }, x: SX - .5, y: 0, z: SZ - .72, s: 1.78 },
     { id: 'mom', o: { stand: true, top: '#f3e7d6', trim: '#e8d6bd', hair: '#4a3228', style: 'long', hold: 'flowers', pants: '#cdb79a' }, x: SX + .42, y: 0, z: SZ - .72, s: 1.72 },
     { id: 'gl', o: { top: '#f2d48a', trim: '#e9c46a', collar: '#fbf3e6', hair: '#4a3228', style: 'long', hold: 'bunny', pants: '#f2d48a' }, x: -1.25, y: 0, z: -.35, s: .8 },
