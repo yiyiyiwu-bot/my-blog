@@ -5,7 +5,7 @@
 // 在同一種頁面裡換頁、重新整理不會一直跳。勾「不再提示」之後全部都不會再自動出現。
 // 想再看一次：網址加上 ?tour=1（頁尾的「網站導覽」就是這個）。
 // 要改文字或順序，改下面 STEPS：target = 要亮起來的東西（找不到就自動跳過）；沒有 target 的步驟顯示在畫面正中間。
-interface Props { page: 'home' | 'articles' | 'post' }
+interface Props { page: 'home' | 'articles' | 'post' | 'member' }
 const { page } = Astro.props;
 
 // 「選擇器@@文字」＝找符合選擇器、而且裡面有這段文字的那一個（例如首頁很多區塊，只亮「祝福世界島」那一塊）
@@ -24,7 +24,14 @@ const STEPS = {
   ],
   articles: [
     { title: '歡迎來到文章區', text: '花一分鐘，帶你認識怎麼切換主題、回首頁，還有調整字的大小。' },
-    { target: '.articles-sidebar', title: '切換不同的主題', text: '點左邊的主題名稱，就能切換到那個主題的文章：「每月祝福」、「戴戴的噗嚨共時間」、「聽戴戴來講古」。' },
+    { target: '.articles-sidebar a', all: true, title: '切換不同的主題', text: '點左邊的主題名稱，就能切換到那個主題的文章：「每月祝福」、「戴戴的噗嚨共時間」、「聽戴戴來講古」。' },
+    home, font, end,
+  ],
+  // 學員版：跟文章區一樣教切換主題，另外教「加到手機桌面」（那個按鈕只有手機才看得到，電腦會自動跳過）
+  member: [
+    { title: '歡迎來到學員版', text: '這裡是學員專屬的文章區，所有主題的文章都能直接看，不用輸入密碼。花一分鐘，帶你認識怎麼用。' },
+    { target: '#member-install-btn', title: '加到手機桌面', text: '按這裡，把學員版放到手機桌面，以後點一下圖示就能直接進來看文章。' },
+    { target: '.articles-sidebar a', all: true, title: '切換不同的主題', text: '點上面的主題名稱，就能切換到那個主題的文章：「每月祝福」、「戴戴的噗嚨共時間」、「聽戴戴來講古」。' },
     home, font, end,
   ],
   post: [
@@ -54,7 +61,7 @@ const steps = STEPS[page] || STEPS.home;
   </div>
 </div>
 
-<script define:vars={{ steps, page }}>
+<script define:vars={{ steps, page: page === 'member' ? 'articles' : page }}>
   // 記住「上一頁是哪一種」（首頁／文章區／單篇文章）：換到不同種類的頁面就出現那一頁的教學
   const NEVER = 'siteTour.never', LAST = 'siteTour.lastPage';
   const tour = document.getElementById('site-tour');
@@ -67,7 +74,15 @@ const steps = STEPS[page] || STEPS.home;
   // 找得到的步驟才留下（這一頁找不到要亮的東西，那一步就自動跳過）
   // 找要亮的東西：一般選擇器，或「選擇器@@文字」（符合選擇器、而且裡面有這段文字的第一個）
   const find = (t) => { if (!t) return null; const [sel, txt] = t.split('@@'); if (!txt) return document.querySelector(sel); return [...document.querySelectorAll(sel)].find((e) => e.textContent.includes(txt)) || null; };
-  const usable = () => steps.filter((s) => !s.target || find(s.target));
+  // 要框起來的範圍：一般就是那個東西；all 的話把所有符合的合成一個大框
+  const rectOf = (s, el) => {
+    if (!s.all) return el.getBoundingClientRect();
+    const rs = [...document.querySelectorAll(s.target.split('@@')[0])].map((e) => e.getBoundingClientRect()).filter((q) => q.width || q.height);
+    const l = Math.min(...rs.map((q) => q.left)), t = Math.min(...rs.map((q) => q.top)), rr = Math.max(...rs.map((q) => q.right)), b = Math.max(...rs.map((q) => q.bottom));
+    return { left: l, top: t, right: rr, bottom: b, width: rr - l, height: b - t };
+  };
+  const shown = (e) => !!e && e.getClientRects().length > 0 && !e.closest('[hidden]');
+  const usable = () => steps.filter((s) => !s.target || shown(find(s.target)));
 
   function place() {
     const s = list[i];
@@ -80,7 +95,7 @@ const steps = STEPS[page] || STEPS.home;
       return;
     }
     tour.classList.remove('is-center');
-    const r = el.getBoundingClientRect();
+    const r = rectOf(s, el);
     const x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
     spot.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
     // 小卡片放在亮起來那塊的下面；下面放不下就放上面；兩邊都放不下（那一塊很高）就貼在畫面最下面
@@ -110,7 +125,7 @@ const steps = STEPS[page] || STEPS.home;
     if (el && !s.floating) {
       // 捲到剛好的位置：要介紹的東西在上面、小卡片接在下面，兩個都看得到（手機畫面小，這一步最重要）
       tour.classList.remove('is-center');
-      const r = el.getBoundingClientRect(), vh = window.innerHeight, pad = 10, gap = 14;
+      const r = rectOf(s, el), vh = window.innerHeight, pad = 10, gap = 14;
       const ch = card.offsetHeight || 240, total = r.height + pad * 2 + gap + ch;
       let want;
       if (total <= vh - 24) want = Math.max(12 + pad, (vh - total) / 2 + pad); // 兩個疊起來放得下：置中
