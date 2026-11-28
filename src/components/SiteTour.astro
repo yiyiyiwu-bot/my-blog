@@ -17,7 +17,7 @@ const STEPS = {
   home: [
     { title: '歡迎來到點滴在心頭', text: '花一分鐘，帶你認識首頁。隨時可以按「略過」離開。' },
     { target: '.home-block .about-teaser-link', title: '按「看更多」', text: '首頁往下滑，每個主題下面都有「看更多」，按一下就能讀到完整的內容。' },
-    { target: '.home-block@@祝福世界島', title: '來祝福世界島逛逛', text: '這是一座可以走進去玩的小島，每個地方都有故事，還能收集祝福卡。按「看更多」就能進去。' },
+    { target: '.home-block-content@@祝福世界島', title: '來祝福世界島逛逛', text: '這是一座可以走進去玩的小島，每個地方都有故事，還能收集祝福卡。按「看更多」就能進去。' },
     { target: '.site-nav a[href="/articles"]', title: '所有的文章', text: '想找文章，就從這裡進去，可以切換不同的主題慢慢看。' },
     { target: '.site-nav a[href="/contact"]', title: '想跟我們說說話', text: '有想分享的心情或問題，可以在這裡留言給我們。' },
     font, end,
@@ -108,11 +108,15 @@ const steps = STEPS[page] || STEPS.home;
     $('tour-skip').hidden = !!s.last;
     const el = find(s.target);
     if (el && !s.floating) {
-      const r = el.getBoundingClientRect();
-      if (r.top < 80 || r.bottom > window.innerHeight - 240) {
-        // 直接捲到那一塊（不慢慢捲，亮框和小卡片才不會對不準）
-        window.scrollTo(0, Math.max(0, window.scrollY + r.top - (window.innerHeight - r.height) / 2));
-      }
+      // 捲到剛好的位置：要介紹的東西在上面、小卡片接在下面，兩個都看得到（手機畫面小，這一步最重要）
+      tour.classList.remove('is-center');
+      const r = el.getBoundingClientRect(), vh = window.innerHeight, pad = 10, gap = 14;
+      const ch = card.offsetHeight || 240, total = r.height + pad * 2 + gap + ch;
+      let want;
+      if (total <= vh - 24) want = Math.max(12 + pad, (vh - total) / 2 + pad); // 兩個疊起來放得下：置中
+      else want = 12 + pad;                                                    // 放不下（那一塊很高）：貼齊上面
+      const delta = r.top - want;
+      if (Math.abs(delta) > 4) window.scrollTo(0, Math.max(0, window.scrollY + delta)); // 直接捲（不慢慢捲，才不會對不準）
     }
     place();
     requestAnimationFrame(place);
@@ -179,9 +183,9 @@ const steps = STEPS[page] || STEPS.home;
     transition: left .35s ease, top .35s ease;
   }
   .tour.is-center .tour-card { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); width: min(400px, calc(100vw - 32px)); text-align: center; padding: 28px 24px 16px; }
-  .tour-step { font-size: .78rem; letter-spacing: .12em; color: #b8860b; font-weight: 600; }
-  .tour-title { margin: 6px 0 8px; font-family: "Noto Serif TC", Georgia, serif; font-size: 1.3rem; font-weight: 700; line-height: 1.4; }
-  .tour-text { margin: 0; font-size: 1rem; line-height: 1.75; color: #4a3f33; }
+  .tour-step { letter-spacing: .12em; color: #b8860b; font-weight: 600; }
+  .tour-title { margin: 6px 0 8px; font-family: "Noto Serif TC", Georgia, serif; font-weight: 700; line-height: 1.4; }
+  .tour-text { margin: 0; line-height: 1.75; color: #4a3f33; }
   .tour-dots { display: flex; gap: 6px; margin: 14px 0 12px; }
   .tour.is-center .tour-dots { justify-content: center; }
   .tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: #e8dcc0; transition: background .2s, transform .2s; }
@@ -197,9 +201,23 @@ const steps = STEPS[page] || STEPS.home;
   .tour-next { background: #d4a017; border: 1px solid #d4a017; color: #fff; font-weight: 600; }
   .tour-next:hover { background: #b8860b; border-color: #b8860b; }
   .tour-card button:focus-visible, .tour-never input:focus-visible { outline: 3px solid rgba(212, 160, 23, .5); outline-offset: 2px; }
-  .tour-never { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0e6d0; font-size: .9rem; color: #6b5e4c; cursor: pointer; user-select: none; }
+  .tour-never { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0e6d0; color: #6b5e4c; cursor: pointer; user-select: none; }
   .tour.is-center .tour-never { justify-content: center; }
   .tour-never input { width: 18px; height: 18px; accent-color: #d4a017; margin: 0; cursor: pointer; }
+  .tour-card { font-size: 16px; }
+  .tour-title { font-size: 1.25em; }
+  .tour-text, .tour-card button { font-size: 1em; }
+  .tour-step { font-size: .78em; }
+  .tour-never { font-size: .88em; }
+  @media (max-width: 640px) {
+    .tour-card { font-size: 15px; padding: 14px 16px 10px; border-radius: 14px; }
+    .tour.is-center .tour-card { padding: 20px 18px 12px; }
+    .tour-title { margin: 4px 0 6px; }
+    .tour-text { line-height: 1.6; }
+    .tour-dots { margin: 10px 0 8px; }
+    .tour-card button { min-height: 36px; padding: 0 14px; }
+    .tour-never { margin-top: 8px; padding-top: 8px; }
+  }
   .floating-nav.tour-force { opacity: 1 !important; visibility: visible !important; transform: none !important; pointer-events: auto !important; }
   @media (prefers-reduced-motion: reduce) { .tour, .tour-spot, .tour-card { transition: none; } }
 </style>
