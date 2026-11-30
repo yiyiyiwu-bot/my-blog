@@ -1221,7 +1221,8 @@ const GAME = {
     pingan: { name:'平安', quote:'透過這樣的傳承，將不安的元素轉化成面對的勇氣。人間的四觀，平安最好。' },
     jiankang: { name:'健康', quote:'天下沒有白吃的午餐，要怎麼收穫就要怎麼耕耘。' },
     minrui: { name:'敏銳', quote:'敏銳能觀照需求，降低貪念的影響，進而減輕負擔的發生。' },
-    xingfu: { name:'幸福', quote:'比較是幸福的殺手，幸與不幸，一體兩面，眼界放開了處處是幸福。' }
+    xingfu: { name:'幸福', quote:'比較是幸福的殺手，幸與不幸，一體兩面，眼界放開了處處是幸福。' },
+    tuibian: { name:'蛻變', quote:'當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。' }
   },
   chapters: {
     'stock-guru': {
@@ -3994,7 +3995,7 @@ function openPanel(spot) {
   if (spot.panel === 'stories') {
     const p = spot.person;
     $('#pnBody').querySelectorAll('.st-card').forEach(b => b.onclick = () => { closePanel(); startPersonStory(p, b.dataset.story); });
-    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.name, p.lines); };
+    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.name, p.lines, p.card); };
   }
   if (spot.panel === 'shelf') $('#pnBody').querySelectorAll('.sh-book').forEach(b => b.onclick = () => {
     $('#pnBody').querySelectorAll('.sh-book').forEach(x => x.classList.toggle('out', x === b));
@@ -4051,7 +4052,13 @@ const FAMILY = {
     { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。'], stories: [
       { story: 'grandma-memory', intro: '' }
     ] },
-    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], lines: ['回來啦？今天過得怎麼樣？', '爸爸的故事還在寫，之後再來找我聊聊。'] },
+    // card：聊完會送一張祝福卡（GAME.cards 裡的代號）
+    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], card: 'tuibian', lines: [
+      '生活至今，我們常因為環境而去改變，有變成你想要的樣子嗎？或是在生活中隨著慣性失去方向了呢？',
+      '當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。',
+      '若到了要改變的時候，先祝你變快樂，變得有愛。',
+      '記得，知道做不到就是不知道。'
+    ] },
     { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], lines: ['這束花是今天在市場買的，好看嗎？', '媽媽的故事還在寫，之後再來找我。'] },
     // stories：這個人的故事書架。要新增故事，就多加一筆 { story: '故事代號', intro: '一句話介紹' }（title 可以另外取名，不填就用故事本來的名字）
     { id: 'teen', name: '男青少年', box: [301, 454, 500, 650], tag: [582, 470], stories: [
@@ -4129,7 +4136,7 @@ function pickFamily(isl, p) {
     return startStory(SC.ch, entry.meta, p.note);
   }
   $('#scDlg').hidden = false; artTalk(true);
-  play(p.lines.map(t => ({ who: p.name, text: t })), () => explore(isl));
+  play(p.lines.map(t => ({ who: p.name, text: t })), () => p.card ? talkCard(p.card) : explore(isl));
   setTimeout(layoutArt, 30);
 }
 /* =========================================================
@@ -4843,10 +4850,17 @@ function chibiTick(g, t, dt) {
   else if (u.glow) u.glow.scale.setScalar(1 + Math.max(0, Math.sin(t * 3 + u.phase)) * .08);
 }
 // 房間裡的人：點了會說幾句話，說完回到房間
-function roomTalk(name, lines) {
+function roomTalk(name, lines, card) {
   hideTip(); hideMarks();
   $('#scDlg').hidden = false;
-  play(lines.map(t => ({ who: name, text: t })), () => explore(SC.isl));
+  play(lines.map(t => ({ who: name, text: t })), () => card ? talkCard(card) : explore(SC.isl));
+}
+// 聊完送一張祝福卡：跟故事結尾一樣，卡片轉出來，導師唸卡片上的話（手上已經有這張就不再放一次）
+function talkCard(id) {
+  const c = GAME.cards[id];
+  if (!GS.hand.includes(id)) { GS.hand.push(id); renderHand([id]); }
+  setMain(`<div class="sc-eyebrow">${tr('你得到了祝福卡', 'YOU RECEIVED')}</div><div class="sc-cards"><div class="bcard"><span class="lb">${tr('祝福卡', 'BLESSING')}</span><span class="zi">${esc(c.name)}</span><span class="seal">點滴</span></div></div>`);
+  play([{ who: tr('導師', 'Teacher') + `・${c.name}`, text: c.quote, kind: 'teacher' }], () => { setMain(''); explore(SC.isl); });
 }
 
 /* ---------- 點滴在心頭教室：黃昏時的小書房 ----------
@@ -7557,7 +7571,7 @@ function homePick(p) {
   if (p.stories) return openPanel({ name: tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
   const isl = SC.isl, entry = p.story && islStories(isl).find(e => e.story === p.story);
   if (entry) { SC.entry = entry; SC.ch = GAME.chapters[entry.story]; $('#scMeta').textContent = L(entry.meta); return startStory(SC.ch, entry.meta, p.note); }
-  roomTalk(p.name, p.lines);
+  roomTalk(p.name, p.lines, p.card);
 }
 
 // 從家人的故事書架選了一個故事，就進那個故事
