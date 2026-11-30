@@ -7008,8 +7008,9 @@ function buildBlessPark() {
       for (let i = 0; i < n; i++) { const p = curve.getPointAt(.15 + R() * .85).add(new THREE.Vector3(rand(-.35, .35), rand(-.45, .15), rand(-.3, .3))); q.setFromEuler(new THREE.Euler(rand(-1, 1), R() * 6.28, rand(-1, 1))); const sc = rand(.2, .3); m.compose(p, q, s.set(sc, sc, sc)); lv.setMatrixAt(i, m); lv.setColorAt(i, c.set(R() < .5 ? '#ffc23a' : '#ffdc6a')); }
       S.add(occ(lv, leafTex));
     };
-    mk(new THREE.Vector3(-5.6, 6.4, 7.6), new THREE.Vector3(1, -.2, -.15).normalize(), 3.6, 140);
-    mk(new THREE.Vector3(5.4, 6.8, 7.0), new THREE.Vector3(-1, -.25, -.1).normalize(), 3.0, 110);
+    // 兩根近景枝條在畫面上方看起來像兩根長長的棍子，先拿掉（要放回來就把下面兩行的 // 刪掉）
+    // mk(new THREE.Vector3(-5.6, 6.4, 7.6), new THREE.Vector3(1, -.2, -.15).normalize(), 3.6, 140);
+    // mk(new THREE.Vector3(5.4, 6.8, 7.0), new THREE.Vector3(-1, -.25, -.1).normalize(), 3.0, 110);
   }
   // ---- 飄落的葉子、光裡的小光點 ----
   const FALL_N = isMob ? 90 : 170;
