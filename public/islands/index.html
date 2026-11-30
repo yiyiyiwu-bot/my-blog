@@ -3995,7 +3995,7 @@ function openPanel(spot) {
   if (spot.panel === 'stories') {
     const p = spot.person;
     $('#pnBody').querySelectorAll('.st-card').forEach(b => b.onclick = () => { closePanel(); startPersonStory(p, b.dataset.story); });
-    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.name, p.lines, p.card); };
+    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.narr ? NARR() : p.name, p.lines, p.card); };
   }
   if (spot.panel === 'shelf') $('#pnBody').querySelectorAll('.sh-book').forEach(b => b.onclick = () => {
     $('#pnBody').querySelectorAll('.sh-book').forEach(x => x.classList.toggle('out', x === b));
@@ -4052,8 +4052,8 @@ const FAMILY = {
     { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。'], stories: [
       { story: 'grandma-memory', intro: '' }
     ] },
-    // card：聊完會送一張祝福卡（GAME.cards 裡的代號）
-    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], card: 'tuibian', lines: [
+    // card：聊完會送一張祝福卡（GAME.cards 裡的代號）；narr: true 表示這些話是旁白說的，不是這個人說的
+    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], card: 'tuibian', narr: true, lines: [
       '生活至今，我們常因為環境而去改變，有變成你想要的樣子嗎？或是在生活中隨著慣性失去方向了呢？',
       '當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。',
       '若到了要改變的時候，先祝你變快樂，變得有愛。',
@@ -4136,7 +4136,7 @@ function pickFamily(isl, p) {
     return startStory(SC.ch, entry.meta, p.note);
   }
   $('#scDlg').hidden = false; artTalk(true);
-  play(p.lines.map(t => ({ who: p.name, text: t })), () => p.card ? talkCard(p.card) : explore(isl));
+  play(p.lines.map(t => ({ who: p.narr ? NARR() : p.name, text: t })), () => p.card ? talkCard(p.card) : explore(isl));
   setTimeout(layoutArt, 30);
 }
 /* =========================================================
@@ -7571,7 +7571,7 @@ function homePick(p) {
   if (p.stories) return openPanel({ name: tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
   const isl = SC.isl, entry = p.story && islStories(isl).find(e => e.story === p.story);
   if (entry) { SC.entry = entry; SC.ch = GAME.chapters[entry.story]; $('#scMeta').textContent = L(entry.meta); return startStory(SC.ch, entry.meta, p.note); }
-  roomTalk(p.name, p.lines, p.card);
+  roomTalk(p.narr ? NARR() : p.name, p.lines, p.card);
 }
 
 // 從家人的故事書架選了一個故事，就進那個故事
