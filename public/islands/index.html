@@ -474,6 +474,9 @@ body.miracle-on .css2d,body.miracle-on .map-bubble{opacity:0;transition:opacity 
 .st-card.seen{background:#fbf6ee}
 .st-card.seen b{color:#5b504b}
 .st-card.seen .st-badge{background:transparent;color:#5f8a5b;box-shadow:inset 0 0 0 1.5px #8fae8b}
+.st-quote small{display:block;font:800 12px var(--sans);color:var(--coral);letter-spacing:1px;margin-bottom:6px}
+.st-quote b{font:700 17px/1.75 var(--serif);padding-right:80px}
+.st-quote b::before{content:'「'}.st-quote b::after{content:'」'}
 .st-chat{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);font:700 15px var(--sans);cursor:pointer}
 .st-chat:hover{background:var(--coral)}
 .pn-arcade>p{margin:0 0 14px;line-height:1.7;font-family:var(--serif)}
@@ -3509,7 +3512,7 @@ function frame(now) {
    故事場景：點一座島，整個畫面換成那裡的故事
    GS 是這一世的狀態；陰德 merit 只在這裡記，畫面上不顯示。
    ========================================================= */
-const GS = { merit: 0, realm: { hell: 0, ghost: 0, animal: 0, asura: 0 }, hand: [], karma: null, done: new Set() };
+const GS = { merit: 0, realm: { hell: 0, ghost: 0, animal: 0, asura: 0 }, hand: [], karma: null, done: new Set(), heard: new Set() };
 const SC = { open: false, isl: null, ch: null, beats: [], i: -1, after: null, waiting: false, typing: null, full: '', cb: null, origin: [0, 0], room: null, px: 0, py: 0 };
 const paras = s => s.split('\n\n');
 const NARR = () => tr('旁白', 'Narrator');
@@ -3970,7 +3973,10 @@ const SPOTS = {
 };
 const PANELS = {
   journal: s => `<div class="pn-note pn-journal"><h3>${esc(s.title)}</h3>${s.entries.map(e => `<div class="jn-entry"><span class="jn-date">${esc(e.date)}</span><p>${esc(e.text)}</p></div>`).join('')}</div>`,
-  stories: s => `<div class="st-list">${s.person.stories.map(e => {
+  stories: s => `<div class="st-list">${s.person.talks ? PARENT_TALKS.map(t => {
+    const heard = GS.heard.has(t.id), c = GAME.cards[t.card];
+    return `<button class="st-card st-quote${heard ? ' seen' : ''}" data-talk="${esc(t.id)}"><span class="st-badge">${heard ? tr('✓ 聽過了', '✓ Heard') : tr('新的話', 'New')}</span><small>${c ? tr(`祝福卡・${c.name}`, `Blessing · ${c.name}`) : ''}</small><b>${esc(t.quote)}</b></button>`;
+  }).join('') : ''}${(s.person.stories || []).map(e => {
     const ch = GAME.chapters[e.story], seen = GS.done.has(e.story);
     return `<button class="st-card${seen ? ' seen' : ''}" data-story="${esc(e.story)}"><span class="st-badge">${seen ? tr('✓ 看過了', '✓ Read') : tr('新故事', 'New')}</span><b>${esc(e.title || ch.title)}</b>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</button>`;
   }).join('')}</div>${s.person.lines ? `<button class="st-chat" type="button">${tr(`跟${s.person.name}聊聊天`, `Chat with ${s.person.name}`)}</button>` : ''}`,
@@ -3994,8 +4000,12 @@ function openPanel(spot) {
   if (spot.panel === 'arcade') $('#pnBody').querySelectorAll('[data-game]').forEach(b => b.onclick = () => GAMES.find(g => g.id === b.dataset.game).start());
   if (spot.panel === 'stories') {
     const p = spot.person;
-    $('#pnBody').querySelectorAll('.st-card').forEach(b => b.onclick = () => { closePanel(); startPersonStory(p, b.dataset.story); });
-    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.narr ? NARR() : p.name, p.lines, p.card); };
+    $('#pnBody').querySelectorAll('.st-card[data-story]').forEach(b => b.onclick = () => { closePanel(); startPersonStory(p, b.dataset.story); });
+    $('#pnBody').querySelectorAll('.st-card[data-talk]').forEach(b => b.onclick = () => {
+      const t = PARENT_TALKS.find(x => x.id === b.dataset.talk);
+      closePanel(); GS.heard.add(t.id); roomTalk(NARR(), t.lines, t.card);
+    });
+    const chat = $('#pnBody .st-chat'); if (chat) chat.onclick = () => { closePanel(); roomTalk(p.name, p.lines); };
   }
   if (spot.panel === 'shelf') $('#pnBody').querySelectorAll('.sh-book').forEach(b => b.onclick = () => {
     $('#pnBody').querySelectorAll('.sh-book').forEach(x => x.classList.toggle('out', x === b));
@@ -4052,14 +4062,9 @@ const FAMILY = {
     { id: 'gma', name: '奶奶', box: [329, 234, 235, 378], tag: [465, 236], lines: ['乖孫，吃飽了沒？冰箱裡有奶奶滷的蛋喔。'], stories: [
       { story: 'grandma-memory', intro: '' }
     ] },
-    // card：聊完會送一張祝福卡（GAME.cards 裡的代號）；narr: true 表示這些話是旁白說的，不是這個人說的
-    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], card: 'tuibian', narr: true, lines: [
-      '生活至今，我們常因為環境而去改變，有變成你想要的樣子嗎？或是在生活中隨著慣性失去方向了呢？',
-      '當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。',
-      '若到了要改變的時候，先祝你變快樂，變得有愛。',
-      '記得，知道做不到就是不知道。'
-    ] },
-    { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], lines: ['這束花是今天在市場買的，好看嗎？', '媽媽的故事還在寫，之後再來找我。'] },
+    // talks：爸爸媽媽共用的「話語書架」（PARENT_TALKS，寫在下面）
+    { id: 'dad', name: '爸爸', box: [548, 151, 273, 661], tag: [692, 153], talks: true },
+    { id: 'mom', name: '媽媽', box: [776, 227, 237, 761], tag: [886, 230], talks: true, lines: ['這束花是今天在市場買的，好看嗎？'] },
     // stories：這個人的故事書架。要新增故事，就多加一筆 { story: '故事代號', intro: '一句話介紹' }（title 可以另外取名，不填就用故事本來的名字）
     { id: 'teen', name: '男青少年', box: [301, 454, 500, 650], tag: [582, 470], stories: [
       { story: 'mobile-game', intro: '' }
@@ -4072,6 +4077,18 @@ const FAMILY = {
     { id: 'by', name: '小朋友', box: [763, 776, 233, 324], tag: [880, 779], lines: ['噗噗——我的小車車跑最快！', '小朋友的故事還在寫，先陪我玩車車吧！'] }
   ]
 };
+/* 爸爸媽媽共用的話語書架：點爸爸或媽媽都會打開同一個書架
+   一筆就是一段旁白：quote 是書架上顯示的那一小段，lines 是點進去旁白會說的話，card 是聽完得到的祝福卡
+   要新增：照樣多加一筆就好 */
+const PARENT_SHELF = '爸爸媽媽的話';
+const PARENT_TALKS = [
+  { id: 'talk-tuibian', card: 'tuibian', quote: '當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。', lines: [
+    '生活至今，我們常因為環境而去改變，有變成你想要的樣子嗎？或是在生活中隨著慣性失去方向了呢？',
+    '當在慣性中總要經歷重大的變動，才會徹頭徹尾的蛻變。',
+    '若到了要改變的時候，先祝你變快樂，變得有愛。',
+    '記得，知道做不到就是不知道。'
+  ] }
+];
 const famSrc = p => `art/fam_${p.id}.png`;
 // 每張去背圖的透明度，用來判斷滑鼠是不是真的點在人身上（不是點在透明的地方）
 const famAlpha = {};
@@ -4128,7 +4145,7 @@ function closeFamily() { $('#famPick').hidden = true; }
 function pickFamily(isl, p) {
   closeFamily();
   SC.who = famSrc(p);
-  if (p.stories) return openPanel({ name: tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
+  if (p.stories || p.talks) return openPanel({ name: p.talks ? PARENT_SHELF : tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
   const entry = p.story && islStories(isl).find(e => e.story === p.story);
   if (entry) {
     SC.entry = entry; SC.ch = GAME.chapters[entry.story];
@@ -4136,7 +4153,7 @@ function pickFamily(isl, p) {
     return startStory(SC.ch, entry.meta, p.note);
   }
   $('#scDlg').hidden = false; artTalk(true);
-  play(p.lines.map(t => ({ who: p.narr ? NARR() : p.name, text: t })), () => p.card ? talkCard(p.card) : explore(isl));
+  play(p.lines.map(t => ({ who: p.name, text: t })), () => explore(isl));
   setTimeout(layoutArt, 30);
 }
 /* =========================================================
@@ -7568,10 +7585,10 @@ function buildFamilyHome() {
 }
 // 在 3D 家裡點家人：有故事的進故事，其他的聊兩句
 function homePick(p) {
-  if (p.stories) return openPanel({ name: tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
+  if (p.stories || p.talks) return openPanel({ name: p.talks ? PARENT_SHELF : tr(`${p.name}的故事`, `${p.name}'s stories`), panel: 'stories', person: p });
   const isl = SC.isl, entry = p.story && islStories(isl).find(e => e.story === p.story);
   if (entry) { SC.entry = entry; SC.ch = GAME.chapters[entry.story]; $('#scMeta').textContent = L(entry.meta); return startStory(SC.ch, entry.meta, p.note); }
-  roomTalk(p.narr ? NARR() : p.name, p.lines, p.card);
+  roomTalk(p.name, p.lines);
 }
 
 // 從家人的故事書架選了一個故事，就進那個故事
