@@ -3252,11 +3252,12 @@ function fbBuild(keepCur) {
   const box = $('#binder'), book = $('#fbBook');
   const W = box.clientWidth, H = box.clientHeight;
   const wasSingle = FB.single;
-  FB.single = W < 720 && H > W * 1.05;
+  FB.single = false;   // 手機也一樣左右兩頁一起打開（使用者要求）
   box.classList.toggle('fb-single', FB.single);
   const cols = FB.single ? 1 : 2;
-  let ph = Math.min(H - (FB.single ? 215 : 230), 860), pw = ph * .72;
-  if (pw * cols > W - (FB.single ? 32 : 80)) { pw = (W - (FB.single ? 32 : 80)) / cols; ph = pw / .72; }
+  const side = W < 720 ? 34 : 80;   // 手機左右只留一點點邊，書才夠大
+  let ph = Math.min(H - 230, 860), pw = ph * .72;
+  if (pw * cols > W - side) { pw = (W - side) / cols; ph = pw / .72; }
   book.style.setProperty('--pw', pw + 'px'); book.style.setProperty('--ph', ph + 'px'); book.style.setProperty('--cols', cols);
   const pairs = [];
   if (FB.single) FB.pages.forEach(p => pairs.push([p, { cls: 'fb-blank', html: '' }]));
