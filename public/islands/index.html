@@ -3057,6 +3057,7 @@ const BLESS = [
   { id: 'b02', name: '蛻變', img: 'art/cards/b02.jpg', ep: '第二回', date: '2022.4.4', short: ['變是唯一不變的', '盡量讓自己變得快樂', '變得有愛心', '變得更愛所有的一切'],
     long: '還沒有確定選擇前變是必然的現象，當確定好你的選擇後，變只是偶然，請用相信不變的勇氣勇往到底吧！' },
   { id: 'b03', name: '啟蒙', img: 'art/cards/b03.jpg', ep: '第三回', date: '2022.5.15', short: ['那一盞燈的成份就是愛'], long: '' },
+  { id: 'youyi', name: '友誼', img: 'art/cards/youyi.jpg', ep: '第四回', date: '2022.7.4', short: ['該相遇的必定相遇，該等待的必須等待，好聚才能好散，友誼因生命而豐富。'], long: '' },
   { id: 'b05', name: '敏銳', img: 'art/cards/b05.jpg', ep: '第五回', date: '2022.8.30', short: ['保持敏銳的洞察力'],
     long: '生命中的一連串選擇都教會我們用敏銳的心不再重複同樣的錯誤。' },
   { id: 'b06', name: '沉思', img: 'art/cards/b06.jpg', ep: '第六回', date: '2022.9.12', short: ['虛室生白，吉祥止止。', '清淨心'],
@@ -3068,7 +3069,17 @@ const BLESS = [
   { id: 'b09', name: '灑脫', img: 'art/cards/b09.jpg', ep: '第九回', date: '2022.12.26', short: ['洒脱是成就一切圓滿事物的不圓滿。'],
     long: '心中的洒脱不能成為他人的困擾。因為，那只是瀟灑。\n成就美好的事物後，能夠選擇，揮一揮衣袖不帶走一片雲彩那是洒脱。' },
   { id: 'b10', name: '力量', img: 'art/cards/b10.jpg', ep: '第十回', date: '2023.1.1', short: ['力不從心就量力而為。'],
-    long: '猶不及就無法成事。能屈能伸的力道，是需要時間來磨練的。\n好好地做好自己的本分，你的力量自然不可小覷。' }
+    long: '猶不及就無法成事。能屈能伸的力道，是需要時間來磨練的。\n好好地做好自己的本分，你的力量自然不可小覷。' },
+  { id: 'meide', name: '美德', img: 'art/cards/meide.jpg', ep: '第十四回', date: '2023.5.15', short: ['請將獲得變成獲德，那麼你會發現，一切將是如此的美好。'], long: '' },
+  { id: 'pingan', name: '平安', img: 'art/cards/pingan.jpg', ep: '第十七回', date: '2023.8.13', short: ['透過這樣的傳承，將不安的元素轉化成面對的勇氣。人間的四觀，平安最好。'], long: '' },
+  { id: 'xingfu', name: '幸福', img: 'art/cards/xingfu.jpg', ep: '第十八回', date: '2023.9.24', short: ['比較是幸福的殺手，幸與不幸，一體兩面，眼界放開了處處是幸福。'], long: '' },
+  { id: 'zhijue', name: '直覺', img: 'art/cards/zhijue.jpg', ep: '第二十回', date: '2023.11.6', short: ['在這交互的過程裡，所累積起來的好與壞就是直覺的記憶體。真心是培育直覺最好的起點。'], long: '' },
+  { id: 'zhenxi', name: '珍惜', img: 'art/cards/zhenxi.jpg', ep: '第二十六回', date: '2024.6.29', short: ['珍惜學會了放下，你會發現得到的越多。'], long: '' },
+  { id: 'shouhu', name: '守護', img: 'art/cards/shouhu.jpg', ep: '第二十九回', date: '2024.9.2', short: ['守護不是佔有而是分享。人的守護用真心，事的守護用耐心，物的守護用捨心。'], long: '' },
+  { id: 'jiankang', name: '健康', img: 'art/cards/jiankang.jpg', ep: '第三十四回', date: '2025.2.16', short: ['天下沒有白吃的午餐，要怎麼收穫就要怎麼耕耘。'], long: '' },
+  { id: 'tashi', name: '踏實', img: 'art/cards/tashi.jpg', ep: '第三十五回', date: '2025.3.17', short: ['台上十分鐘，台下十年功。讓每天收集的點點滴滴成為實在的平安。'], long: '' },
+  { id: 'guangming', name: '光明', img: 'art/cards/guangming.jpg', ep: '第四十九回', date: '2026.5.23', short: ['當你內心黯淡無光，只要明白就有曙光，一線生機，即從而起。'], long: '' },
+  { id: 'zhuannian', name: '轉念', img: 'art/cards/zhuannian.jpg', ep: '第五十回', date: '2026.6.13', short: ['轉念的障礙來自於習性，性轉命就轉，轉念不過是一念之差。'], long: '' }
 ];
 // 拿到的祝福卡存在這台裝置上，下次打開還在
 const BLESS_KEY = 'policyIsland.bless.v2';
@@ -3077,6 +3088,13 @@ function gainBless(card) {
   if (blessGot.has(card.id)) return false;
   blessGot.add(card.id); lsSet(BLESS_KEY, JSON.stringify([...blessGot]));
   return true;
+}
+
+// 故事、聊天、祝福樹拿到的卡（GAME.cards）也放進卡夾，而且存起來；同名的卡算同一張
+const GAME_TO_BLESS = { satuo: 'b09', liliang: 'b10', minrui: 'b05', tuibian: 'b02' };
+function blessFromGame(id) {
+  const c = BLESS.find(b => b.id === (GAME_TO_BLESS[id] || id));
+  if (c) gainBless(c);
 }
 
 /* =========================================================
@@ -3354,6 +3372,7 @@ function fbKey(e) {
 }
 
 function openBinder() {
+  GS.hand.forEach(blessFromGame);   // 這次手上拿到的卡，也確定都放進卡夾
   const box = $('#binder');
   box.hidden = false;
   $('#fbMenuTxt').textContent = tr('回到選單', 'Back to menu');
@@ -4077,7 +4096,7 @@ function afterResult(ch, c) {
   if (c.then && c.then.length) return showChoices({ ...ch, choices: c.then });
   const next = () => epilogue(ch);
   if (!c.cards || !c.cards.length) return next();
-  c.cards.forEach(id => GS.hand.push(id));
+  c.cards.forEach(id => { GS.hand.push(id); blessFromGame(id); });
   renderHand(c.cards);
   setMain(`<div class="sc-eyebrow">${tr('你得到了祝福卡', 'YOU RECEIVED')}</div><div class="sc-cards">${c.cards.map((id, k) =>
     `<div class="bcard" style="animation-delay:${k * .18}s"><span class="lb">${tr('祝福卡', 'BLESSING')}</span><span class="zi">${esc(GAME.cards[id].name)}</span><span class="seal">點滴</span></div>`).join('')}</div>`);
@@ -5153,6 +5172,7 @@ function roomTalk(name, lines, card) {
 function talkCard(id) {
   const c = GAME.cards[id];
   if (!GS.hand.includes(id)) { GS.hand.push(id); renderHand([id]); }
+  blessFromGame(id);
   setMain(`<div class="sc-eyebrow">${tr('你得到了祝福卡', 'YOU RECEIVED')}</div><div class="sc-cards"><div class="bcard"><span class="lb">${tr('祝福卡', 'BLESSING')}</span><span class="zi">${esc(c.name)}</span><span class="seal">點滴</span></div></div>`);
   play([{ who: tr('導師', 'Teacher') + `・${c.name}`, text: c.quote, kind: 'teacher' }], () => { setMain(''); explore(SC.isl); });
 }
@@ -7587,7 +7607,7 @@ function btGive(kind, id) {
   if (btGave[kind].has(id)) return;
   btGave[kind].add(id);
   const cid = kind === 'like' ? 'youyi' : 'meide', c = GAME.cards[cid];
-  GS.hand.push(cid); renderHand([cid]);
+  GS.hand.push(cid); renderHand([cid]); blessFromGame(cid);
   const t = document.createElement('div');
   t.className = 'bt-gain'; t.setAttribute('role', 'status');
   t.innerHTML = `<div class="bcard"><span class="lb">祝福卡</span><span class="zi">${esc(c.name)}</span><span class="seal">點滴</span></div>` +
