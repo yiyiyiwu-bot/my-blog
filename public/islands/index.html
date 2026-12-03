@@ -400,40 +400,119 @@ body.miracle-on .css2d,body.miracle-on .map-bubble{opacity:0;transition:opacity 
 .fam-tag:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .fam-tip{margin:0;font:700 14px var(--sans);color:#6b5e58}
 @media (prefers-reduced-motion:reduce){ .fam-pick,.fam-img,.fam-tag{animation:none;transition:none} }
-/* 祝福卡夾：左邊 3×3 卡套，右邊注釋 */
-.binder{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:rgba(40,30,20,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.bd-book{width:min(980px,100%);max-height:100%;overflow:auto;box-sizing:border-box;background:#7a5238;border-radius:22px;padding:12px;box-shadow:var(--shadow);animation:cardIn .45s cubic-bezier(.2,.9,.3,1.15) both}
-.bd-head{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;color:#fff6e8}
-.bd-head b{font:900 22px var(--serif);letter-spacing:2px}
-.bd-count{font:700 14px var(--sans);background:#ffffff26;border-radius:999px;padding:3px 10px}
-.bd-head .btn{margin-left:auto;min-height:38px;min-width:38px;padding:0;background:#fff6e8}
-.bd-head .btn svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
-.bd-pages{display:grid;grid-template-columns:1fr 26px 1fr;background:#fbf6ec;border-radius:14px;overflow:hidden}
-.bd-left{padding:16px;display:flex;flex-direction:column;gap:10px;background:#f6efe2}
-.bd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:max(240px,calc((100dvh - 230px) * .72));margin:0 auto}
-.bd-slot{aspect-ratio:3/4;border-radius:10px;border:2px dashed #cdb89a;background:#efe4d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;box-sizing:border-box;cursor:pointer;color:#b39a7a;font-family:var(--serif);transition:transform .2s,box-shadow .2s}
-.bd-slot.empty{cursor:default;opacity:.5}
-.bd-slot.got{border:0;background:linear-gradient(160deg,#fffdf7,#fbeed8);color:var(--ink);box-shadow:0 3px 0 #e0cfb4,0 6px 14px rgba(74,42,20,.14);justify-content:space-between}
-.bd-slot:not(.empty):hover{transform:translateY(-3px)}
-.bd-slot.sel{outline:3px solid var(--coral);outline-offset:2px}
-.bd-slot:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.bc-ep{font:800 11px var(--sans);letter-spacing:1px;color:#a07a2c}
-.bc-say{font:700 clamp(11px,1.5vw,15px)/1.45 var(--serif);text-align:center;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.bc-date{font:600 10px var(--sans);color:#b39a7a}
-.bc-q{font:900 28px var(--serif);color:#cdb89a}
-.bd-nav{display:flex;align-items:center;justify-content:center;gap:12px;font:700 13px var(--sans);color:#8a7460}
-.bd-nav .btn{min-height:34px;min-width:34px;padding:0;font-size:20px;background:#fff}
-.bd-nav .btn:disabled{opacity:.35;cursor:default}
-.bd-rings{background:linear-gradient(90deg,#e6dac6,#fbf6ec 45%,#e6dac6);display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
-.bd-rings i{width:18px;height:18px;border-radius:50%;background:#7a5238;box-shadow:inset 0 2px 3px #0005}
-.bd-right{padding:22px 24px;font-family:var(--serif);color:var(--ink);line-height:1.9}
-.bn-ep{font:800 14px var(--sans);color:#a07a2c;display:flex;gap:10px;align-items:baseline}
-.bn-ep small{font-weight:600;color:#b39a7a}
-.bn-short{margin:14px 0 16px;padding:14px 16px;background:#fff;border-left:4px solid var(--coral);border-radius:10px;font:800 19px/1.7 var(--serif)}
-.bd-right p{margin:0 0 8px;font-size:16px}
-.bn-muted{color:#8a7460}
-@media (max-width:700px){ .bd-pages{grid-template-columns:1fr} .bd-rings{display:none} .bd-left{padding:12px} .bd-grid{gap:8px} .bd-right{padding:16px 18px} .bn-short{font-size:17px} }
-@media (prefers-reduced-motion:reduce){ .bd-book{animation:none} }
+/* 祝福卡夾：一本可以翻頁的書（封面 → 3×3 卡片目錄 → 每張卡：左頁照片、右頁導師的話）
+   class 都用 fb- 開頭，不會跟島上其他東西撞名 */
+.binder{position:absolute;inset:0;z-index:8;overflow:hidden;background:radial-gradient(80% 70% at 50% 45%,rgba(60,40,20,.25),rgba(30,20,10,.62));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  --fb-kai:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti",var(--serif);--fb-gold:#d9b25c;--fb-gold2:#a9802f;--fb-leather:#6e4630;--fb-leather2:#4e2f1f}
+.fb-close{position:absolute;top:14px;right:14px;z-index:5;width:44px;height:44px;border-radius:50%;border:1.5px solid #c9a35a;background:rgba(255,250,238,.92);cursor:pointer;display:grid;place-items:center}
+.fb-close svg{width:18px;height:18px;fill:none;stroke:#5a3624;stroke-width:2.4;stroke-linecap:round}
+.fb-stage{position:absolute;inset:0;display:grid;place-items:center;padding:30px 0 120px;perspective:2400px;perspective-origin:50% 35%;pointer-events:none}
+.fb-float{transform-style:preserve-3d;animation:fbFloat 7s ease-in-out infinite;pointer-events:none}
+@keyframes fbFloat{50%{transform:translateY(-6px)}}
+.fb-tilt{transform-style:preserve-3d;transform:rotateX(9deg);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .5s;pointer-events:none}
+.fb-tilt.intro{transform:translateZ(-700px) rotateX(50deg) rotateZ(-18deg) translateY(80px);opacity:0}
+.fb-book{position:relative;width:calc(var(--pw) * var(--cols));height:var(--ph);transform-style:preserve-3d;pointer-events:auto;
+  transform:translateX(var(--shift,0px));transition:transform .7s cubic-bezier(.3,.8,.3,1);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.fb-book.dragging{cursor:grabbing}
+.fb-board{position:absolute;top:calc(var(--ph) * -.022);height:calc(var(--ph) * 1.044);width:calc(var(--pw) * 1.022);background:linear-gradient(135deg,var(--fb-leather),var(--fb-leather2));
+  box-shadow:0 30px 60px -20px rgba(30,15,5,.6),0 8px 18px rgba(30,15,5,.3);transform:translateZ(-3px)}
+.fb-board.r{left:calc(var(--cols) * var(--pw) - var(--pw));border-radius:4px 10px 10px 4px}
+.fb-board.l{left:calc(var(--pw) * -.022);border-radius:10px 4px 4px 10px;opacity:0;transition:opacity .3s}
+.fb-book.open .fb-board.l{opacity:1}
+.fb-single .fb-board.l{display:none}
+.fb-board.r::after{content:"";position:absolute;right:calc(var(--pw) * .016);top:calc(var(--ph) * .028);bottom:calc(var(--ph) * .028);width:5px;background:repeating-linear-gradient(90deg,#efe3c9 0 1px,#d8c6a2 1px 2px);border-radius:0 2px 2px 0}
+.fb-ribbon{position:absolute;left:calc(var(--cols) * var(--pw) - var(--pw) * .25);bottom:calc(var(--ph) * -.11);width:calc(var(--pw) * .055);height:calc(var(--ph) * .16);
+  background:linear-gradient(90deg,#9e2f2a,#c7463d 50%,#9e2f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateZ(-4px)}
+.fb-leaf{position:absolute;top:0;left:calc(var(--cols) * var(--pw) - var(--pw));width:var(--pw);height:var(--ph);transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(var(--a,0deg));will-change:transform}
+.fb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;container-type:size;color:#3b2a1e}
+.fb-face.back{transform:rotateY(180deg)}
+.fb-face::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--s,0);background:linear-gradient(90deg,rgba(60,35,15,0),rgba(60,35,15,.45))}
+.fb-face.back::after{background:linear-gradient(270deg,rgba(60,35,15,0),rgba(60,35,15,.45))}
+.fb-paper{background:radial-gradient(120% 80% at 30% 20%,rgba(255,255,255,.7),transparent 60%),repeating-linear-gradient(0deg,rgba(150,110,60,.025) 0 2px,transparent 2px 5px),linear-gradient(#fbf5e8,#f3e9d4)}
+.fb-paper.rp{box-shadow:inset 22px 0 26px -18px rgba(90,55,25,.38);border-radius:0 6px 6px 0}
+.fb-paper.lp{box-shadow:inset -22px 0 26px -18px rgba(90,55,25,.38);border-radius:6px 0 0 6px}
+.fb-single .fb-paper.lp{box-shadow:inset 14px 0 20px -16px rgba(90,55,25,.3);border-radius:0 6px 6px 0}
+.fb-blank{background:linear-gradient(90deg,#efe4cd,#f7efdf)}
+.fb-pg{position:absolute;inset:0;padding:8cqh 9cqw 9cqh;display:flex;flex-direction:column}
+.fb-pno{position:absolute;bottom:3.4cqh;left:0;right:0;text-align:center;font:500 3cqh var(--serif);color:#b49a72;letter-spacing:2px}
+/* 封面 */
+.fb-cover{background:radial-gradient(90% 70% at 35% 25%,rgba(255,255,255,.12),transparent 60%),repeating-radial-gradient(circle at 30% 30%,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),linear-gradient(140deg,#7b4f36,var(--fb-leather) 45%,var(--fb-leather2));
+  border-radius:3px 10px 10px 3px;box-shadow:inset 6px 0 10px -4px rgba(0,0,0,.45)}
+.fb-cover .in{position:absolute;inset:6cqw;border:.6cqw solid var(--fb-gold);border-radius:2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.8cqw rgba(217,178,92,.5)}
+.fb-cover svg{width:34cqw;height:auto;filter:drop-shadow(0 0 3cqw rgba(255,214,120,.45))}
+.fb-cover h2{margin:5cqh 0 2cqh;font:900 13cqw var(--serif);letter-spacing:.25em;text-indent:.25em;background:linear-gradient(180deg,#fff0c0,#e2b65a 55%,#b98a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fb-cover .s{font:700 3.6cqw var(--serif);letter-spacing:.4em;text-indent:.4em;color:#e7c87f}
+.fb-gc{position:absolute;width:13cqw;height:13cqw;border:1cqw solid var(--fb-gold);border-radius:1cqw}
+.fb-gc.a{top:2.5cqw;right:2.5cqw;border-left:0;border-bottom:0}.fb-gc.b{bottom:2.5cqw;right:2.5cqw;border-left:0;border-top:0}
+.fb-gc.c{top:2.5cqw;left:2.5cqw;border-right:0;border-bottom:0}.fb-gc.d{bottom:2.5cqw;left:2.5cqw;border-right:0;border-top:0}
+.fb-cover .tap{position:absolute;bottom:9cqh;font:700 3.2cqw var(--serif);letter-spacing:.3em;color:#f3dca0;animation:fbBreathe 2.4s ease-in-out infinite}
+@keyframes fbBreathe{50%{opacity:.35}}
+/* 相角貼紙（金色三角） */
+.fb-corner{position:absolute;width:9cqw;height:9cqw;background:linear-gradient(135deg,#f0d38a,#b88a34);clip-path:polygon(0 0,100% 0,0 100%)}
+.fb-corner.c1{top:-1.2cqw;left:-1.2cqw}.fb-corner.c2{top:-1.2cqw;right:-1.2cqw;transform:scaleX(-1)}
+.fb-corner.c3{bottom:-1.2cqw;left:-1.2cqw;transform:scaleY(-1)}.fb-corner.c4{bottom:-1.2cqw;right:-1.2cqw;transform:scale(-1,-1)}
+/* 目錄頁：3×3 只放卡片的圖 */
+.fb-idx{padding:13cqh 7cqw 9cqh}
+.fb-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3cqw}
+.fb-slot{min-width:0;min-height:0;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.fb-slot.empty{cursor:default;width:100%;height:100%;border:.5cqw dashed #d9c6a4;border-radius:1.6cqw}
+.fb-slot:focus-visible{outline:2px solid #b5532e;outline-offset:2px;border-radius:1cqw}
+.fb-mini{position:relative;display:block;max-width:100%;max-height:100%;padding:1.2cqw;background:#fffdf8;box-shadow:0 .8cqw 1.8cqw rgba(70,40,15,.24),0 .2cqw .4cqw rgba(70,40,15,.16);transition:transform .2s,box-shadow .2s}
+.fb-slot:nth-child(odd) .fb-mini{transform:rotate(-1.4deg)}
+.fb-slot:nth-child(even) .fb-mini{transform:rotate(1.2deg)}
+.fb-slot:hover .fb-mini{transform:translateY(-1cqw);box-shadow:0 2cqw 3.4cqw rgba(70,40,15,.3)}
+.fb-mini img,.fb-mini .fb-art{display:block;max-width:100%;height:calc((var(--ph) * .78 - 6cqw) / 3 - 2.4cqw);aspect-ratio:3/4;object-fit:contain;pointer-events:none}
+.fb-mini img{aspect-ratio:auto}
+.fb-mini .fb-corner{width:5cqw;height:5cqw}
+.fb-mini .fb-corner.c1{top:-.7cqw;left:-.7cqw}.fb-mini .fb-corner.c2{top:-.7cqw;right:-.7cqw}
+.fb-mini .fb-corner.c3{bottom:-.7cqw;left:-.7cqw}.fb-mini .fb-corner.c4{bottom:-.7cqw;right:-.7cqw}
+/* 沒有照片的卡（例如「奇蹟」）：畫一張金框奶油色的卡 */
+.fb-art{box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:8%;
+  background:radial-gradient(60% 45% at 50% 44%,rgba(255,232,150,.75),transparent 70%),#fffaf0;border:.6cqw solid #e2b95a;outline:.5cqw solid #f1d48a;outline-offset:-1.6cqw;
+  font-family:var(--serif);color:#7a5410;text-align:center;container-type:inline-size}
+.fb-art b{font-weight:900;font-size:30cqi;line-height:1.1;text-shadow:0 0 6cqi #ffd76a}
+.fb-art small{font-weight:700;font-size:8.5cqi;color:#8a6420;line-height:1.4}
+/* 目錄頁最上面的「祝福卡」標題：跨在左右兩頁中間；翻頁時淡掉 */
+.fb-title{position:absolute;top:calc(var(--ph) * .035);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:calc(var(--pw) * .04);
+  pointer-events:none;transform:translateZ(2px);opacity:0;transition:opacity .25s}
+.fb-book.at-idx .fb-title{opacity:1;transition-delay:.15s}
+.fb-title b{font:900 calc(var(--pw) * .085) var(--serif);letter-spacing:.35em;text-indent:.35em;padding:0 calc(var(--pw) * .03);
+  background:linear-gradient(180deg,#8a5a2b,#5a3624);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fb-title i{font-style:normal;color:var(--fb-gold);font-size:calc(var(--pw) * .045)}
+.fb-title::before,.fb-title::after{content:"";width:calc(var(--pw) * .16);height:1px;background:linear-gradient(90deg,transparent,#c9a35a)}
+.fb-title::after{background:linear-gradient(270deg,transparent,#c9a35a)}
+/* 左頁：卡片照片 */
+.fb-eyebrow{font:700 4.4cqw var(--serif);letter-spacing:.5em;color:var(--fb-gold2);text-align:center}
+.fb-photo{position:relative;flex:1;margin:4cqh auto 3cqh;display:grid;place-items:center;width:100%;min-height:0}
+.fb-frame{position:relative;max-width:88%;max-height:100%;transform:rotate(var(--r,-1.6deg));padding:2.2cqw;background:#fffdf8;box-shadow:0 1.4cqw 3cqw rgba(70,40,15,.25),0 .3cqw .6cqw rgba(70,40,15,.18)}
+.fb-frame img{display:block;max-width:100%;max-height:58cqh;object-fit:contain;pointer-events:none}
+.fb-frame .fb-art{width:52cqw;aspect-ratio:3/4;max-height:58cqh}
+.fb-cap{text-align:center;font:700 5cqw var(--serif);letter-spacing:.3em;color:#7d5e3c}
+/* 右頁：導師的話 */
+.fb-meta{display:flex;justify-content:space-between;font:700 3.8cqw var(--serif);color:#a88d68;letter-spacing:.15em;border-bottom:1px solid #e3d2b2;padding-bottom:2cqh}
+.fb-name{margin:4cqh 0 1cqh;font:900 16cqw/1.1 var(--serif);letter-spacing:.12em;color:#4a3020}
+.fb-sub{font:700 4.2cqw var(--serif);color:var(--fb-gold2);letter-spacing:.3em}
+.fb-quote{margin:4.5cqh 0 3cqh;padding:3cqw 4cqw;border-left:1.2cqw solid #c7463d;background:rgba(255,255,255,.6);border-radius:0 2cqw 2cqw 0;font:700 6cqw/1.65 var(--serif);color:#4a3020}
+.fb-body{flex:1;min-height:0;margin-top:5cqh;font:700 7cqw/1.7 var(--serif);color:#4a3020;overflow:hidden}
+.fb-body p{margin:0 0 .9em}
+.fb-body .muted{color:#a08a6c}
+.fb-sign{margin-top:auto;padding-top:1cqh;text-align:right;font:500 4cqw var(--serif);color:#a88d68}
+/* 最後一頁 */
+.fb-end{align-items:center;justify-content:center;text-align:center}
+.fb-end .sun{font-size:12cqw;color:var(--fb-gold);text-shadow:0 0 4cqw rgba(255,210,110,.7)}
+.fb-end h3{margin:3cqh 0 2cqh;font:900 9cqw var(--serif);letter-spacing:.2em;color:#4a3020}
+.fb-end p{margin:0;font:400 5.6cqw/1.8 var(--fb-kai);color:#6b5440}
+/* 下方：上一頁 / 回到選單 / 下一頁 */
+.fb-ui{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.fb-where{font:700 14px var(--serif);letter-spacing:3px;color:#fff3dc;text-shadow:0 1px 6px rgba(0,0,0,.6);min-height:1.2em}
+.fb-ctl{display:flex;align-items:center;gap:14px;pointer-events:auto}
+.fb-ctl button{width:44px;height:44px;border-radius:50%;border:1.5px solid #c9a35a;background:rgba(255,250,238,.92);color:#7a5a30;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.fb-ctl button:hover{transform:translateY(-2px)}
+.fb-ctl button:disabled{opacity:.35;cursor:default;transform:none}
+.fb-ctl #fbMenu{width:auto;min-width:150px;height:46px;padding:0 22px;border-radius:999px;gap:8px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#7b4f36,#5a3624);border-color:#5a3624;color:#fff3d6;font:900 16px var(--serif);letter-spacing:4px;box-shadow:0 6px 16px rgba(30,15,5,.35)}
+.fb-ctl #fbMenu svg{width:18px;height:18px;fill:#f3d58e;flex:none}
+@media (prefers-reduced-motion:reduce){ .fb-float,.fb-cover .tap{animation:none} .fb-tilt{transition:none} }
 /* 遊戲屋：一張張遊戲卡片，自動排版 */
 /* 海邊・懺悔瓶：寫瓶子、讀瓶子的小視窗（夜晚的海，奶油色的信紙，深藍和金色） */
 .cf{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:radial-gradient(80% 70% at 50% 45%,rgba(40,60,130,.3),rgba(4,7,24,.74));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -912,14 +991,15 @@ body.in-scene .follow-card, body.in-scene .map-bubble, body.in-scene .brand, bod
       <p class="bt-foot">有想要被祝福的事情嗎？<a href="/contact/" target="_top">告訴小編</a>，小編會盡量安排的！</p>
     </div>
   </div>
-  <div class="binder" id="binder" hidden role="dialog" aria-modal="true" aria-labelledby="bdTitle">
-    <div class="bd-book">
-      <div class="bd-head"><b id="bdTitle">祝福卡夾</b><span class="bd-count" id="bdCount"></span><button class="btn" id="bdClose" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="bd-pages">
-        <div class="bd-left"><div class="bd-grid" id="bdGrid"></div>
-          <div class="bd-nav"><button class="btn" id="bdPrev" aria-label="上一頁">‹</button><span id="bdPage"></span><button class="btn" id="bdNext" aria-label="下一頁">›</button></div></div>
-        <div class="bd-rings" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="bd-right" id="bdNote" aria-live="polite"></div>
+  <div class="binder" id="binder" hidden role="dialog" aria-modal="true" aria-label="祝福卡夾">
+    <button class="fb-close" id="bdClose" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="fb-stage"><div class="fb-float"><div class="fb-tilt intro" id="fbTilt"><div class="fb-book" id="fbBook" role="region" aria-label="祝福卡夾，可以翻頁"></div></div></div></div>
+    <div class="fb-ui">
+      <div class="fb-where" id="fbWhere" aria-live="polite"></div>
+      <div class="fb-ctl">
+        <button id="fbPrev" aria-label="上一頁">‹</button>
+        <button id="fbMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z"/></svg><span id="fbMenuTxt">回到選單</span></button>
+        <button id="fbNext" aria-label="下一頁">›</button>
       </div>
     </div>
   </div>
@@ -2965,28 +3045,29 @@ function updateAnimals(dt) {
    ========================================================= */
 /* =========================================================
    祝福卡：來自《戴戴的分享筆記》第一集（1–10 回）
-   short 是卡片正面的話，也是島上居民會說的話；long 是卡夾右邊的注釋
-   要加新的卡：在下面照樣加一張就好，卡夾一頁放 9 張，會自動換頁
+   name 是卡名；img 是卡片照片（放在 art/cards，沒有照片就畫一張金框卡）
+   short 是卡片正面的話，也是島上居民會說的話；long 是卡夾右頁的注釋
+   要加新的卡：在下面照樣加一張就好，卡夾目錄一頁放 9 張，會自動加頁
    ========================================================= */
 const BLESS = [
-  { id: 'miracle', ep: '奇蹟', src: '祝福世界島', date: '', short: ['每一次學習都是奇蹟'],
+  { id: 'miracle', name: '奇蹟', img: 'art/cards/miracle.jpg', ep: '奇蹟', src: '祝福世界島', date: '', short: ['每一次學習都是奇蹟'],
     long: '第一次打開祝福世界島的那一刻，你收到了這張祝福卡。\n願你在每一次的學習裡，都看見奇蹟。' },
-  { id: 'b01', ep: '第一回', date: '2022.3.9', short: ['知道做不到就是不知道'],
+  { id: 'b01', name: '平衡', img: 'art/cards/b01.jpg', ep: '第一回', date: '2022.3.9', short: ['知道做不到就是不知道'],
     long: '現在我們要學習關注的不是結果，重要的是過程。在經驗中學習修正，倘若最後的結果還是不好，那麼過程告訴我們什麼，是方向錯了嗎？還是我們的努力不夠？相信這樣的學習，你會發現錯會越來越少，對會越來越多。' },
-  { id: 'b02', ep: '第二回', date: '2022.4.4', short: ['變是唯一不變的', '盡量讓自己變得快樂', '變得有愛心', '變得更愛所有的一切'],
+  { id: 'b02', name: '蛻變', img: 'art/cards/b02.jpg', ep: '第二回', date: '2022.4.4', short: ['變是唯一不變的', '盡量讓自己變得快樂', '變得有愛心', '變得更愛所有的一切'],
     long: '還沒有確定選擇前變是必然的現象，當確定好你的選擇後，變只是偶然，請用相信不變的勇氣勇往到底吧！' },
-  { id: 'b03', ep: '第三回', date: '2022.5.15', short: ['那一盞燈的成份就是愛'], long: '' },
-  { id: 'b05', ep: '第五回', date: '2022.8.30', short: ['保持敏銳的洞察力'],
+  { id: 'b03', name: '啟蒙', img: 'art/cards/b03.jpg', ep: '第三回', date: '2022.5.15', short: ['那一盞燈的成份就是愛'], long: '' },
+  { id: 'b05', name: '敏銳', img: 'art/cards/b05.jpg', ep: '第五回', date: '2022.8.30', short: ['保持敏銳的洞察力'],
     long: '生命中的一連串選擇都教會我們用敏銳的心不再重複同樣的錯誤。' },
-  { id: 'b06', ep: '第六回', date: '2022.9.12', short: ['虛室生白，吉祥止止。', '清淨心'],
+  { id: 'b06', name: '沉思', img: 'art/cards/b06.jpg', ep: '第六回', date: '2022.9.12', short: ['虛室生白，吉祥止止。', '清淨心'],
     long: '透過沉思的過程，能夠發掘內心世界的真無限，人可以用這個無限，去改變表象的有限。因為，它才是真正能夠帶你找回平靜時光的基石。' },
-  { id: 'b07', ep: '第七回', date: '2022.10.16', short: ['無智慧的人，讓日子難過；有智慧的人，過日子。', '無智慧的人，增加煩惱；有智慧的人，面對煩惱。', '無智慧的人，尋找智慧；有智慧的人，順期自然。'],
+  { id: 'b07', name: '智慧', img: 'art/cards/b07.jpg', ep: '第七回', date: '2022.10.16', short: ['無智慧的人，讓日子難過；有智慧的人，過日子。', '無智慧的人，增加煩惱；有智慧的人，面對煩惱。', '無智慧的人，尋找智慧；有智慧的人，順期自然。'],
     long: '智因事而生，慧因事而滅。生生滅滅本是無常，偏頗一方徒增煩惱。\n智慧即是—「合而為一」。' },
-  { id: 'b08', ep: '第八回', date: '2022.11.13', short: ['修煉真心先從愛心開始'],
+  { id: 'b08', name: '徵兆', img: 'art/cards/b08.jpg', ep: '第八回', date: '2022.11.13', short: ['修煉真心先從愛心開始'],
     long: '凡走過必留下痕跡，萬物之道皆有徵兆。\n透徹之人知初始，微觀之人知避禍，昏沈之人順因緣。' },
-  { id: 'b09', ep: '第九回', date: '2022.12.26', short: ['洒脱是成就一切圓滿事物的不圓滿。'],
+  { id: 'b09', name: '灑脫', img: 'art/cards/b09.jpg', ep: '第九回', date: '2022.12.26', short: ['洒脱是成就一切圓滿事物的不圓滿。'],
     long: '心中的洒脱不能成為他人的困擾。因為，那只是瀟灑。\n成就美好的事物後，能夠選擇，揮一揮衣袖不帶走一片雲彩那是洒脱。' },
-  { id: 'b10', ep: '第十回', date: '2023.1.1', short: ['力不從心就量力而為。'],
+  { id: 'b10', name: '力量', img: 'art/cards/b10.jpg', ep: '第十回', date: '2023.1.1', short: ['力不從心就量力而為。'],
     long: '猶不及就無法成事。能屈能伸的力道，是需要時間來磨練的。\n好好地做好自己的本分，你的力量自然不可小覷。' }
 ];
 // 拿到的祝福卡存在這台裝置上，下次打開還在
@@ -3104,45 +3185,240 @@ function miracleToast() {
   setTimeout(() => { t.hidden = true; }, 3400);
 }
 
-/* ---------- 卡夾：一頁 3×3 放 9 張，右邊是注釋 ---------- */
-const BINDER = { page: 0, sel: null };
+/* ---------- 祝福卡夾：一本可以翻頁的書 ----------
+   封面 → 3×3 卡片目錄（左右兩頁，只放卡片的圖；點一張就翻過去）→ 拿到的卡一張一張：左頁照片、右頁導師的話 → 結尾
+   拖曳書頁、點一下、← → 都可以翻；下面中間「回到選單」回到 3×3 目錄
+   每收到一張新卡，打開時書就多兩頁 */
+const FB = { leaves: [], pages: [], cur: 0, maxCur: 0, single: false, busy: 0, drag: null, idxPages: 2, autoOpen: 0, ac: null };
+const FB_SUN = `<svg viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="fbSunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset="1" stop-color="#c9973e"/></linearGradient></defs>
+  <path d="M20 62a40 40 0 0 1 80 0z" fill="url(#fbSunG)"/>${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (i / 10); return `<line x1="${(60 - Math.cos(a) * 46).toFixed(1)}" y1="${(62 - Math.sin(a) * 46).toFixed(1)}" x2="${(60 - Math.cos(a) * 58).toFixed(1)}" y2="${(62 - Math.sin(a) * 58).toFixed(1)}" stroke="url(#fbSunG)" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
+  <line x1="6" y1="66" x2="114" y2="66" stroke="#d9b25c" stroke-width="2"/></svg>`;
+const FB_CORNERS = '<span class="fb-corner c1"></span><span class="fb-corner c2"></span><span class="fb-corner c3"></span><span class="fb-corner c4"></span>';
+// 卡片的圖：有照片放照片，沒有照片（例如「奇蹟」）畫一張金框卡
+const fbCardArt = c => c.img ? `<img src="${esc(c.img)}" alt="" draggable="false">`
+  : `<span class="fb-art"><b>${esc(c.name)}</b><small>${esc(c.short[0] || '')}</small></span>`;
+
+function fbBuildPages() {
+  const got = BLESS.filter(c => blessGot.has(c.id));
+  FB.idxPages = Math.max(2, Math.ceil(BLESS.length / 9 / 2) * 2);   // 雙數，左右頁才對得齊
+  const P = [];
+  P.push({ kind: 'cover', cls: 'fb-cover', html: `<span class="fb-gc a"></span><span class="fb-gc b"></span><span class="fb-gc c"></span><span class="fb-gc d"></span>
+    <div class="in">${FB_SUN}<h2>${tr('祝福卡夾', '祝福卡夾')}</h2><div class="s">${tr('戴戴的分享筆記', 'Daidai’s Notes')}</div><div class="tap">${tr('點一下打開', 'Tap to open')}</div></div>` });
+  // 目錄：照 BLESS 的順序排，拿到的放卡片的圖，還沒拿到的是空格
+  for (let j = 0; j < FB.idxPages; j++) {
+    const slots = [];
+    for (let s = 0; s < 9; s++) {
+      const c = BLESS[j * 9 + s];
+      slots.push(c && blessGot.has(c.id)
+        ? `<button class="fb-slot" data-jump="${esc(c.id)}" aria-label="${tr('翻到祝福卡', 'Open card')}「${esc(c.name)}」"><span class="fb-mini">${fbCardArt(c)}${FB_CORNERS}</span></button>`
+        : `<div class="fb-slot empty" aria-hidden="true"></div>`);
+    }
+    P.push({ kind: 'idx', cls: 'fb-paper ' + (j % 2 ? 'rp' : 'lp'), html: `<div class="fb-pg fb-idx"><div class="fb-grid">${slots.join('')}</div></div>` });
+  }
+  got.forEach((c, k) => {
+    P.push({ kind: 'card', card: c.id, cls: 'fb-paper lp', html: `<div class="fb-pg"><div class="fb-eyebrow">${esc(c.date || c.src || '')}</div>
+      <div class="fb-photo"><div class="fb-frame" style="--r:${k % 2 ? 1.4 : -1.6}deg">${fbCardArt(c)}${FB_CORNERS}</div></div>
+      <div class="fb-cap">${tr('祝福卡', 'Blessing')}・${esc(c.name)}</div></div>` });
+    P.push({ kind: 'text', card: c.id, cls: 'fb-paper rp', html: `<div class="fb-pg"><div class="fb-meta"><span>${esc(c.src || tr('每月祝福', 'Monthly blessing'))}</span><span>${esc(c.ep)}</span></div>
+      <div class="fb-name">${esc(c.name)}</div>
+      <div class="fb-body">${c.short.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+      <div class="fb-sign">${c.src ? esc(c.src) : tr('戴戴的分享筆記', 'Daidai’s Notes')}${c.date ? '・' + esc(c.date) : ''}</div></div>` });
+  });
+  P.push({ kind: 'end', cls: 'fb-paper lp', html: `<div class="fb-pg fb-end"><div class="sun">✦</div><h3>${tr('願祝福常在', 'May blessings stay')}</h3>
+    <p>${tr(`你已經收集了 ${got.length} / ${BLESS.length} 張祝福卡。<br>每收到一張，這本卡夾就會多厚一點點。`, `You have ${got.length} / ${BLESS.length} cards.<br>Each new card makes this binder a little thicker.`)}</p></div>` });
+  P.forEach((p, i) => { if (i > 0 && p.kind !== 'end') p.html += `<div class="fb-pno">${i}</div>`; });
+  FB.pages = P;
+}
+
+function fbBuild(keepCur) {
+  const box = $('#binder'), book = $('#fbBook');
+  const W = box.clientWidth, H = box.clientHeight;
+  const wasSingle = FB.single;
+  FB.single = W < 720 && H > W * 1.05;
+  box.classList.toggle('fb-single', FB.single);
+  const cols = FB.single ? 1 : 2;
+  let ph = Math.min(H - (FB.single ? 215 : 230), 860), pw = ph * .72;
+  if (pw * cols > W - (FB.single ? 32 : 80)) { pw = (W - (FB.single ? 32 : 80)) / cols; ph = pw / .72; }
+  book.style.setProperty('--pw', pw + 'px'); book.style.setProperty('--ph', ph + 'px'); book.style.setProperty('--cols', cols);
+  const pairs = [];
+  if (FB.single) FB.pages.forEach(p => pairs.push([p, { cls: 'fb-blank', html: '' }]));
+  else for (let i = 0; i < FB.pages.length; i += 2) pairs.push([FB.pages[i], FB.pages[i + 1] || { cls: 'fb-blank', html: '' }]);
+  const keep = keepCur == null ? 0 : wasSingle === FB.single ? keepCur : (FB.single ? Math.max(0, keepCur * 2 - 1) : Math.ceil(keepCur / 2));
+  book.innerHTML = '<div class="fb-board l"></div><div class="fb-board r"></div><div class="fb-ribbon"></div>';
+  FB.leaves = pairs.map(([f, b]) => {
+    const el = document.createElement('div');
+    el.className = 'fb-leaf';
+    el.innerHTML = `<div class="fb-face front ${f.cls}">${f.html}</div><div class="fb-face back ${b.cls}">${b.html}</div>`;
+    book.appendChild(el);
+    return { el, a: 0 };
+  });
+  const t = document.createElement('div'); t.className = 'fb-title'; t.setAttribute('aria-hidden', 'true');
+  t.innerHTML = `<i>✦</i><b>${tr('祝福卡', '祝福卡')}</b><i>✦</i>`; book.appendChild(t);
+  FB.maxCur = FB.single ? FB.leaves.length - 1 : FB.leaves.length;
+  FB.cur = Math.min(FB.maxCur, Math.max(0, keep));
+  FB.leaves.forEach((l, i) => fbSetAngle(i, i < FB.cur ? 180 : 0));
+  fbRefresh();
+  fbFitText();
+}
+function fbSetAngle(i, a) {
+  const l = FB.leaves[i]; l.a = a;
+  l.el.style.setProperty('--a', -a + 'deg');
+  l.el.style.setProperty('--s', (Math.sin(a * Math.PI / 180) * .55).toFixed(3));   // 轉到一半最暗
+  l.el.style.visibility = FB.single && a >= 179.5 ? 'hidden' : '';
+  const n = FB.leaves.length;
+  FB.leaves.forEach((m, j) => { m.el.style.zIndex = (m.a > .5 && m.a < 179.5 ? n * 2 : 0) + (m.a >= 90 ? n + j : n - j); });
+}
+const fbVisible = () => FB.single ? [FB.cur] : [FB.cur * 2 - 1, FB.cur * 2].filter(p => p >= 0 && p < FB.pages.length);
+const fbCurFor = p => FB.single ? p : Math.ceil(p / 2);
+function fbRefresh() {
+  const book = $('#fbBook');
+  let shift = 0;
+  if (!FB.single) { const pw = parseFloat(book.style.getPropertyValue('--pw')); if (FB.cur === 0) shift = -pw / 2; else if (FB.cur === FB.leaves.length) shift = pw / 2; }
+  book.style.setProperty('--shift', shift + 'px');
+  book.classList.toggle('open', FB.cur > 0);
+  $('#fbPrev').disabled = FB.cur === 0; $('#fbNext').disabled = FB.cur >= FB.maxCur;
+  const vis = fbVisible().map(p => FB.pages[p]);
+  const c = vis.find(p => p.card), atIdx = vis.some(p => p.kind === 'idx');
+  const card = c && BLESS.find(b => b.id === c.card);
+  const got = BLESS.filter(b => blessGot.has(b.id)).length;
+  $('#fbWhere').textContent = FB.cur === 0 ? tr('祝福卡夾', 'Card binder') : atIdx ? tr(`祝福卡目錄・${got} / ${BLESS.length}`, `Cards ${got} / ${BLESS.length}`)
+    : card ? `${tr('祝福卡', 'Blessing')}・${card.name}` : tr('最後一頁', 'Last page');
+  $('#fbMenu').disabled = atIdx;
+  fbShowTitle();
+}
+function fbShowTitle() { $('#fbBook').classList.toggle('at-idx', fbVisible().some(p => FB.pages[p].kind === 'idx') && !FB.busy && !FB.drag); }
+function fbTween(i, to, dur) {
+  const from = FB.leaves[i].a, dist = Math.abs(to - from);
+  if (dist < .1) { fbSetAngle(i, to); fbShowTitle(); return; }
+  dur = reduced ? 120 : (dur || 260 + dist * 3.4);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  FB.busy++; $('#fbBook').classList.remove('at-idx');
+  const step = now => {
+    if (!FB.leaves[i]) { FB.busy = Math.max(0, FB.busy - 1); return; }   // 書已經關起來重做了
+    const k = Math.min(1, (now - t0) / dur);
+    fbSetAngle(i, from + (to - from) * ease(k));
+    if (k < 1) requestAnimationFrame(step); else { FB.busy--; fbShowTitle(); }
+  };
+  requestAnimationFrame(step);
+}
+function fbGo(dir) {
+  clearTimeout(FB.autoOpen);
+  if (FB.busy) return;
+  if (dir > 0 && FB.cur < FB.maxCur) { const i = FB.cur; FB.cur++; fbRefresh(); fbPaper(); fbTween(i, 180); }
+  else if (dir < 0 && FB.cur > 0) { FB.cur--; const i = FB.cur; fbRefresh(); fbPaper(); fbTween(i, 0); }
+}
+// 一次跳好幾頁：刷地翻過去（太多頁時中間的直接翻好，只演最後幾頁）
+function fbJump(target) {
+  clearTimeout(FB.autoOpen);
+  target = Math.max(0, Math.min(FB.maxCur, target));
+  if (FB.busy || target === FB.cur) return;
+  const fwd = target > FB.cur, list = [];
+  if (fwd) for (let i = FB.cur; i < target; i++) list.push(i); else for (let i = FB.cur - 1; i >= target; i--) list.push(i);
+  const show = list.splice(Math.max(0, list.length - 5));
+  list.forEach(i => fbSetAngle(i, fwd ? 180 : 0));
+  FB.cur = target; fbRefresh(); fbPaper();
+  show.forEach((i, n) => setTimeout(() => fbTween(i, fwd ? 180 : 0, 520), n * 90));
+  if (show.length > 1) setTimeout(fbPaper, (show.length - 1) * 90);
+}
+const fbMenu = () => fbJump(fbCurFor(1));
+const fbGoCard = id => { const p = FB.pages.findIndex(x => x.kind === 'card' && x.card === id); if (p > 0) fbJump(fbCurFor(p)); };
+// 右頁字太多放不下：整頁的字一起慢慢縮小，直到放得下
+function fbFitText() {
+  $('#fbBook').querySelectorAll('.fb-paper.rp .fb-pg').forEach(pg => {
+    const body = pg.querySelector('.fb-body'); if (!body) return;
+    const parts = [...pg.querySelectorAll('.fb-name,.fb-body')];
+    parts.forEach(el => el.style.fontSize = '');
+    const base = parts.map(el => parseFloat(getComputedStyle(el).fontSize));
+    let k = 1;
+    while (body.scrollHeight > body.clientHeight + 1 && k > .55) { k -= .04; parts.forEach((el, i) => el.style.fontSize = base[i] * k + 'px'); }
+  });
+}
+// 翻頁的沙沙聲（即時做出來，不用聲音檔）
+function fbPaper() {
+  try {
+    FB.ac = FB.ac || new (window.AudioContext || window.webkitAudioContext)();
+    const ac = FB.ac, len = .38, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) { const t = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * t), 1.6) * (.6 + .4 * Math.random()); }
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400 + Math.random() * 900; bp.Q.value = .7;
+    const g = ac.createGain(); g.gain.value = .13;
+    src.connect(bp).connect(g).connect(ac.destination); src.start();
+  } catch (e) { /* 沒有聲音也沒關係 */ }
+}
+function fbKey(e) {
+  if (e.key === 'Escape') { closeBinder(); return; }
+  if (e.target.closest && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); fbGo(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); fbGo(-1); }
+  else if (e.key === 'Home') { e.preventDefault(); fbMenu(); }
+}
+
 function openBinder() {
-  const first = BLESS.find(c => blessGot.has(c.id)) || BLESS[0];
-  BINDER.sel = BINDER.sel || first.id;
-  BINDER.page = Math.floor(BLESS.indexOf(BLESS.find(c => c.id === BINDER.sel)) / 9);
-  $('#binder').hidden = false;
-  renderBinder();
+  const box = $('#binder');
+  box.hidden = false;
+  $('#fbMenuTxt').textContent = tr('回到選單', 'Back to menu');
+  fbBuildPages(); fbBuild(null);
+  // 書從遠方飄過來落下，落定後自己打開到 3×3 目錄
+  const tilt = $('#fbTilt'); tilt.classList.add('intro'); void tilt.offsetWidth;
+  requestAnimationFrame(() => tilt.classList.remove('intro'));
+  clearTimeout(FB.autoOpen);
+  FB.autoOpen = setTimeout(() => { if (!box.hidden && FB.cur === 0 && !FB.drag) fbGo(1); }, reduced ? 200 : 1100);
   setTimeout(() => $('#bdClose').focus({ preventScroll: true }), 30);
 }
-function closeBinder() { $('#binder').hidden = true; }
-function renderBinder() {
-  const pages = Math.max(1, Math.ceil(BLESS.length / 9)), p = BINDER.page;
-  $('#bdCount').textContent = `${BLESS.filter(c => blessGot.has(c.id)).length} / ${BLESS.length}`;
-  const slots = [];
-  for (let i = 0; i < 9; i++) {
-    const c = BLESS[p * 9 + i];
-    if (!c) { slots.push('<div class="bd-slot empty" aria-hidden="true"></div>'); continue; }
-    const got = blessGot.has(c.id);
-    slots.push(`<button class="bd-slot${got ? ' got' : ''}${c.id === BINDER.sel ? ' sel' : ''}" data-id="${c.id}" aria-label="${esc(c.ep)}${got ? '' : tr('（還沒拿到）', ' (not yet)')}">` +
-      (got ? `<span class="bc-ep">${esc(c.ep)}</span><span class="bc-say">${esc(c.short[0])}</span><span class="bc-date">${esc(c.date)}</span>`
-           : `<span class="bc-ep">${esc(c.ep)}</span><span class="bc-q" aria-hidden="true">?</span>`) + '</button>');
-  }
-  $('#bdGrid').innerHTML = slots.join('');
-  $('#bdGrid').querySelectorAll('[data-id]').forEach(b => b.onclick = () => { BINDER.sel = b.dataset.id; renderBinder(); });
-  $('#bdPage').textContent = tr(`第 ${p + 1} / ${pages} 頁`, `Page ${p + 1} / ${pages}`);
-  $('#bdPrev').disabled = p === 0; $('#bdNext').disabled = p >= pages - 1;
-  const c = BLESS.find(x => x.id === BINDER.sel), got = c && blessGot.has(c.id);
-  $('#bdNote').innerHTML = !c ? '' : got
-    ? `<div class="bn-ep">${c.src ? esc(c.src) : tr('戴戴的分享筆記', 'Daidai’s Notes')}・${esc(c.ep)}<small>${esc(c.date)}</small></div>` +
-      `<blockquote class="bn-short">${c.short.map(esc).join('<br>')}</blockquote>` +
-      (c.long ? c.long.split('\n').map(t => `<p>${esc(t)}</p>`).join('') : `<p class="bn-muted">${tr('這一回的注釋之後補上。', 'Notes coming soon.')}</p>`)
-    : `<div class="bn-ep">${esc(c.ep)}<small>${esc(c.date)}</small></div><p class="bn-muted">${tr('這張祝福卡還沒拿到。', 'Not collected yet.')}</p>`;
-}
+function closeBinder() { clearTimeout(FB.autoOpen); FB.drag = null; $('#binder').hidden = true; }
 function initBinder() {
+  const book = $('#fbBook');
   $('#bdClose').onclick = closeBinder;
-  $('#bdPrev').onclick = () => { BINDER.page--; BINDER.sel = (BLESS[BINDER.page * 9] || {}).id; renderBinder(); };
-  $('#bdNext').onclick = () => { BINDER.page++; BINDER.sel = (BLESS[BINDER.page * 9] || {}).id; renderBinder(); };
-  $('#binder').addEventListener('click', e => { if (e.target.id === 'binder') closeBinder(); });
+  $('#fbPrev').onclick = () => fbGo(-1);
+  $('#fbNext').onclick = () => fbGo(1);
+  $('#fbMenu').onclick = fbMenu;
+  // 點書外面的空白處關掉
+  $('#binder').addEventListener('click', e => { if (e.target.id === 'binder' || e.target.classList.contains('fb-stage')) closeBinder(); });
+  // 拖曳翻頁：紙的邊緣跟著手指走
+  book.addEventListener('pointerdown', e => {
+    if (FB.busy) return;
+    clearTimeout(FB.autoOpen);
+    book.setPointerCapture(e.pointerId);
+    const slot = e.target.closest('[data-jump]');
+    FB.drag = { x0: e.clientX, moved: false, i: -1, dir: 0, jump: slot ? slot.dataset.jump : null };
+  });
+  book.addEventListener('pointermove', e => {
+    const d = FB.drag; if (!d) return;
+    const dx = e.clientX - d.x0;
+    if (!d.moved) {
+      if (Math.abs(dx) < 8) return;
+      d.moved = true;
+      d.dir = dx < 0 ? 1 : -1;
+      if ((d.dir > 0 && FB.cur >= FB.maxCur) || (d.dir < 0 && FB.cur <= 0)) d.dir = 0;
+      if (!d.dir) return;
+      d.i = d.dir > 0 ? FB.cur : FB.cur - 1;
+      book.classList.add('dragging'); book.classList.remove('at-idx');
+      fbPaper();
+    }
+    if (!d.dir) return;
+    const pw = parseFloat(book.style.getPropertyValue('--pw'));
+    const k = Math.pow(Math.max(0, Math.min(1, -dx * d.dir / (pw * (FB.single ? 1 : 1.3)))), .8);
+    fbSetAngle(d.i, d.dir > 0 ? k * 180 : 180 - k * 180);
+    d.v = e.clientX - (d.lastX ?? e.clientX); d.lastX = e.clientX;
+  });
+  const settle = (d, cancelled) => {
+    if (!d.dir) return;
+    const a = FB.leaves[d.i].a, fling = !cancelled && (d.v || 0) * -d.dir > 6;
+    const pass = !cancelled && (d.dir > 0 ? (a > 70 || fling) : (a < 110 || fling));
+    if (pass) { FB.cur += d.dir; fbRefresh(); fbTween(d.i, d.dir > 0 ? 180 : 0); } else fbTween(d.i, d.dir > 0 ? 0 : 180);
+  };
+  book.addEventListener('pointerup', e => {
+    const d = FB.drag; if (!d) return;
+    FB.drag = null; book.classList.remove('dragging');
+    if (d.moved) return settle(d, false);
+    if (d.jump) return fbGoCard(d.jump);                       // 點目錄裡的卡
+    const r = book.getBoundingClientRect();
+    fbGo(FB.cur === 0 || e.clientX > r.left + r.width / 2 ? 1 : -1);   // 點右邊下一頁、左邊上一頁
+  });
+  book.addEventListener('pointercancel', () => { const d = FB.drag; if (!d) return; FB.drag = null; book.classList.remove('dragging'); if (d.moved) settle(d, true); });
+  book.addEventListener('click', e => { const s = e.target.closest('[data-jump]'); if (s && e.detail === 0) fbGoCard(s.dataset.jump); });   // 鍵盤按 Enter
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#binder').hidden && !FB.busy && !FB.drag) fbBuild(FB.cur); }, 150); });
 }
 
 // lastTalk 先往後放 3 秒：剛進島 10 秒後居民才開始說話（奇蹟那段字結束時會再重算一次）
@@ -3443,6 +3719,7 @@ function bindPointer() {
   });
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,select,textarea')) return;
+    if (!$('#binder').hidden) { fbKey(e); return; }
     if (SC.open) {
       if (e.key === 'Escape' && !$('#scPanel').hidden) { closePanel(); return; }
       if (e.key === 'Escape' && !$('#binder').hidden) { closeBinder(); return; }
