@@ -1229,11 +1229,11 @@ const DATA = {
         { id:'st4', model:'bikes', name:'單車停車區|Bike Parking', desc:'' },
         { id:'st5', model:'house', name:'街角小店|Corner Shop', desc:'' }
       ]},
-    { id:'park', icon:'園', q:-2, r:1, name:'公園|Park', color:'#b5d69a', ground:'#dcebd0', pattern:'speckle', tree:'round',
+    { id:'park', icon:'園', q:-2, r:1, name:'公園|Park', color:'#b5d69a', ground:'#dcebd0', pattern:'speckle', tree:'xmas',
       scene:{ type:'soon', meta:'準備中|Coming soon' },
       summary:'草地、池塘和散步的人。故事還在寫。|Grass, a pond and people out for a walk.',
       items:[
-        { id:'park1', model:'park', name:'大草坪|The Lawn', desc:'' },
+        { id:'park1', model:'xpark', name:'大草坪|The Lawn', desc:'' },
         { id:'park2', model:'river', name:'小河|Stream', desc:'' },
         { id:'park3', model:'playground', name:'遊戲區|Play Area', desc:'' },
         { id:'park4', model:'farm', name:'花圃|Flower Beds', desc:'' }
@@ -1584,7 +1584,7 @@ const KEYS = [
   [1260,'22325f','445488','c0ccff',1.2,'98a8dc','685a6e',1.9,1,'5a88b2'],
   [1440,'1e2c58','3f4f80','b4c2ff',1.15,'94a2d8','64566a',1.85,1,'5a88b2']
 ];
-const MODEL_H = { station:.85, hall:1.5, house:.95, kiosk:.8, classroom:.72, clinic:.8, busstop:.62, bikes:.5, court:.45, farm:.45, river:.3, stage:1, book:1.02, coin:.92, clock:1.32, globe:1.2, office:1.45, playground:.68, daycare:.85, park:.55, solar:.32, turbine:1.6, recycle:.56, policebox:.72, signal:.62, restaurant:.8, beachhut:.82, umbrella:.6, umbrella2:.6, sandcastle:.65, lifeguard:1.1, ferris:1.36, carousel:1.04, balloons:.95 };
+const MODEL_H = { station:.85, hall:1.5, house:.95, kiosk:.8, classroom:.72, clinic:.8, busstop:.62, bikes:.5, court:.45, farm:.45, river:.3, stage:1, book:1.02, coin:.92, clock:1.32, globe:1.2, office:1.45, playground:.68, daycare:.85, park:.55, xpark:.75, solar:.32, turbine:1.6, recycle:.56, policebox:.72, signal:.62, restaurant:.8, beachhut:.82, umbrella:.6, umbrella2:.6, sandcastle:.65, lifeguard:1.1, ferris:1.36, carousel:1.04, balloons:.95 };
 
 /* ---------- 全域狀態 ---------- */
 let THREE, OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry, BGU, SimplexNoise, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass;
@@ -2214,6 +2214,18 @@ const MODELS = {
     for (const [x, z, c] of [[.4, .38, C.pink], [.35, .42, C.yellow], [-.2, .42, C.pink], [.0, -.4, C.yellow]]) b.sph(x, .06, z, .03, c);
     b.sph(.22, .06, .1, .025, C.cream);
   },
+  // 公園的大草坪：樹換成聖誕樹
+  xpark(b) {
+    b.box(0, 0, 0, .98, .03, .98, C.leaf1);
+    b.box(-.1, .03, 0, .12, .006, .98, '#efe2cc');
+    b.cyl(.2, .03, .12, .24, .01, '#7fc0c9'); b.tor(.2, .04, .12, .24, C.stone);
+    b.sub(-.3, .03, -.28, .95, 0, t => TREE.xmas(t, 1));
+    b.sub(.3, .03, -.32, .6, 1, t => TREE.xmas(t, 1));
+    b.sub(-.35, .03, .25, .55, 2, t => TREE.xmas(t, 1));
+    b.box(.1, .03, -.15, .22, .05, .07, C.wood); b.box(.1, .08, -.18, .22, .06, .015, C.wood);
+    for (const [x, z, c] of [[.4, .38, C.pink], [.35, .42, C.yellow], [-.2, .42, C.pink], [.0, -.4, C.yellow]]) b.sph(x, .06, z, .03, c);
+    b.sph(.22, .06, .1, .025, C.cream);
+  },
   solar(b) {
     b.box(0, 0, 0, .98, .03, .92, '#d8ccb8');
     for (let r = 0; r < 3; r++) for (let c = -1; c <= 1; c++) {
@@ -2576,6 +2588,20 @@ const TREE = {
   fruit(b, s) { b.cyl(0, 0, 0, .035 * s, .3 * s, C.wood); b.ico(0, .46 * s, 0, .24 * s, C.leaf2); for (let k = 0; k < 5; k++) { const a = k * 1.3; b.sph(Math.cos(a) * .2 * s, (.4 + (k % 2) * .1) * s, Math.sin(a) * .2 * s, .035 * s, k % 2 ? C.coral : '#f0a33c'); } },
   willow(b, s) { b.cyl(0, 0, 0, .035 * s, .4 * s, C.wood); b.sph(0, .42 * s, 0, .24 * s, '#a9c47f', 1.25); b.sph(.1 * s, .32 * s, .08 * s, .14 * s, '#b8cf8a', 1.4); },
   conifer(b, s) { b.cyl(0, 0, 0, .03 * s, .14 * s, C.wood); b.cone(0, .1 * s, 0, .22 * s, .3 * s, C.leaf3); b.cone(0, .28 * s, 0, .17 * s, .26 * s, '#7f9c69'); b.cone(0, .44 * s, 0, .11 * s, .22 * s, C.leaf3); },
+  // 聖誕樹：三層綠色尖尖的樹、掛著會發光的彩色小球、樹頂一顆金星星、樹梢有一點雪
+  xmas(b, s) {
+    b.cyl(0, 0, 0, .035 * s, .14 * s, C.wood);
+    b.cone(0, .1 * s, 0, .25 * s, .3 * s, '#3f7a4a'); b.cone(0, .28 * s, 0, .2 * s, .27 * s, '#4a8a52'); b.cone(0, .45 * s, 0, .14 * s, .24 * s, '#3f7a4a');
+    b.cone(0, .62 * s, 0, .05 * s, .07 * s, '#fbfcff');
+    const cols = ['#ff4a4a', '#ffd35a', '#6ec6ff', '#ff8ad0'];
+    // 小球貼在樹的表面（算出那個高度樹有多寬），才不會藏在樹裡面
+    const tiers = [[.1, .25, .3], [.28, .2, .27], [.45, .14, .24]];
+    const on = (t, f) => { const [y0, r0, h] = tiers[t], y = y0 + h * f; return [y, r0 * (1 - f) + .012]; };
+    let i = 0;
+    for (const [t, f, n, a0] of [[0, .12, 6, 0], [0, .45, 5, .6], [1, .15, 5, .3], [1, .5, 4, 1], [2, .2, 4, .2], [2, .55, 3, .9]])
+      for (let k = 0; k < n; k++) { const [y, r] = on(t, f), a = a0 + k / n * Math.PI * 2; b.gs(Math.cos(a) * r * s, y * s, Math.sin(a) * r * s, .026 * s, cols[i++ % 4]); }
+    b.gs(0, .72 * s, 0, .055 * s, '#ffd35a');
+  },
   round(b, s) { b.cyl(0, 0, 0, .035 * s, .3 * s, C.wood); b.ico(0, .48 * s, 0, .25 * s, C.leaf1); b.ico(.14 * s, .36 * s, .08 * s, .14 * s, C.leaf2); },
   maple(b, s) { b.cyl(0, 0, 0, .035 * s, .3 * s, C.wood); b.ico(0, .46 * s, 0, .23 * s, '#e08a4f'); b.ico(.12 * s, .36 * s, -.06 * s, .14 * s, '#d9643c'); b.ico(-.1 * s, .4 * s, .08 * s, .13 * s, '#f0a33c'); },
   umbrella(b, s) { b.cyl(0, 0, 0, .03 * s, .5 * s, C.wood); b.sph(0, .55 * s, 0, .28 * s, '#7fae8a', .45); },
