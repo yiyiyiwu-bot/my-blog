@@ -1679,6 +1679,7 @@ function init() {
   buildTerrain();
   buildFlowsAndWalkers();
   buildAnimals();
+  buildSanta();
   buildLoveSparks();
   buildLabels();
   buildUI();
@@ -3004,6 +3005,127 @@ function buildAnimals() {
   });
   updateAnimals(0);
 }
+/* ---------- 天空：聖誕老公公坐雪橇、馴鹿拉著，在島的上空繞圈圈飛 ----------
+   用跟小貓小狗一樣的積木做（球、圓柱、方塊）；紅鼻子馴鹿帶頭，鼻子會發光；雪橇後面灑一串金色小星星。 */
+const SANTA = { g: null, legs: [], nose: null, noseGlow: null, trail: null, tPos: null, tAge: null, head: 0, spawn: 0, c: null, sp: null, ang: 0 };
+function buildSanta() {
+  const g = new THREE.Group(), S = new THREE.SphereGeometry(.5, 12, 10), Cy = new THREE.CylinderGeometry(.5, .5, 1, 8), Co = new THREE.ConeGeometry(.5, 1, 10), Bx = new THREE.BoxGeometry(1, 1, 1);
+  const add = (parent, geo, c, x, y, z, sx, sy, sz, rx = 0, rz = 0, mat) => { const m = new THREE.Mesh(geo, mat || amat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.x = rx; m.rotation.z = rz; m.castShadow = true; parent.add(m); return m; };
+  const RED = '#d8322e', GOLD = '#f2c24a', WHITE = '#fbf7ee', SKIN = '#ffd2b0', BROWN = '#a8703f', DARK = '#3b2a20';
+  // 雪橇
+  add(g, Bx, RED, 0, .2, 0, .46, .2, .62);
+  add(g, Bx, RED, 0, .33, -.26, .46, .36, .12);           // 後面高高的椅背
+  add(g, Bx, RED, 0, .29, .27, .46, .12, .1, -.5);        // 前面翹起來
+  add(g, Bx, GOLD, 0, .31, .02, .48, .03, .64);           // 金邊
+  for (const x of [-.2, .2]) {
+    add(g, Bx, GOLD, x, .02, 0, .035, .03, .82);          // 滑板
+    add(g, Bx, GOLD, x, .08, .43, .035, .03, .16, -1.0);  // 滑板前端往上捲
+    add(g, Cy, GOLD, x, .07, -.2, .02, .1, .02); add(g, Cy, GOLD, x, .07, .2, .02, .1, .02);
+  }
+  // 禮物袋＋露出來的禮物
+  add(g, S, '#9a6a3c', 0, .43, -.34, .3, .32, .26);
+  add(g, Bx, '#5ab0e0', -.07, .6, -.36, .1, .1, .1); add(g, Bx, '#7cc870', .08, .62, -.32, .09, .09, .09);
+  // 聖誕老公公
+  add(g, S, RED, 0, .43, -.06, .34, .36, .3);
+  add(g, Cy, DARK, 0, .4, -.06, .35, .05, .31);           // 皮帶
+  add(g, Bx, GOLD, 0, .4, .1, .07, .05, .02);
+  add(g, S, SKIN, 0, .66, -.05, .17, .17, .17);           // 臉
+  add(g, S, WHITE, 0, .6, .01, .17, .15, .1);             // 鬍子
+  add(g, S, '#ff9a8a', 0, .66, .035, .04, .04, .04);      // 鼻子
+  add(g, S, DARK, -.04, .69, .025, .02, .02, .02); add(g, S, DARK, .04, .69, .025, .02, .02, .02);
+  add(g, Cy, WHITE, 0, .74, -.05, .19, .04, .19);         // 帽子白邊
+  add(g, Co, RED, 0, .83, -.07, .16, .18, .16, -.35);     // 帽子
+  add(g, S, WHITE, 0, .9, -.12, .05, .05, .05);
+  for (const x of [-.15, .15]) { add(g, S, RED, x, .47, .06, .08, .08, .16, .3); add(g, S, DARK, x, .45, .14, .05, .05, .05); }   // 手臂＋手套拉繩子
+  // 馴鹿：兩對，最前面是紅鼻子
+  const deer = (x, z, red) => {
+    const d = new THREE.Group(); d.position.set(x, .12, z); g.add(d);
+    add(d, S, BROWN, 0, .2, 0, .17, .15, .32);
+    add(d, S, '#f0e0c0', 0, .15, .02, .1, .07, .2);
+    add(d, S, WHITE, 0, .24, -.16, .05, .05, .05);        // 尾巴
+    add(d, Cy, BROWN, 0, .3, .13, .06, .14, .06, .7);     // 脖子
+    add(d, S, BROWN, 0, .38, .2, .11, .1, .14);           // 頭
+    add(d, S, '#c49a6a', 0, .36, .27, .07, .06, .07);     // 嘴巴
+    add(d, S, DARK, -.035, .41, .23, .018, .018, .018); add(d, S, DARK, .035, .41, .23, .018, .018, .018);
+    for (const s of [-1, 1]) {
+      add(d, Cy, '#7a4e2c', s * .04, .5, .17, .012, .14, .012, 0, -s * .5);   // 鹿角
+      add(d, Cy, '#7a4e2c', s * .07, .52, .2, .01, .07, .01, .7, -s * .3);
+      add(d, Co, BROWN, s * .055, .44, .17, .03, .05, .02, 0, -s * .8);        // 耳朵
+    }
+    const nose = add(d, S, red ? '#ff3a30' : DARK, 0, .36, .31, red ? .045 : .025, red ? .045 : .022, red ? .045 : .022, 0, 0,
+      red ? new THREE.MeshStandardMaterial({ color: '#ff3a30', emissive: '#ff2a20', emissiveIntensity: 1.2, roughness: .4 }) : null);
+    add(d, Cy, '#c8302c', 0, .3, .1, .075, .03, .075, .7); // 項圈
+    add(d, S, GOLD, 0, .27, .15, .025, .025, .025);         // 鈴鐺
+    for (const [lx, lz, ph] of [[-.06, .11, 0], [.06, .11, Math.PI], [-.06, -.11, Math.PI], [.06, -.11, 0]]) {
+      const leg = new THREE.Group(); leg.userData.moving = true; leg.position.set(lx, .12, lz); d.add(leg);
+      add(leg, Cy, BROWN, 0, -.07, 0, .028, .14, .028); add(leg, Cy, DARK, 0, -.145, 0, .03, .02, .03);
+      SANTA.legs.push({ leg, ph });
+    }
+    return nose;
+  };
+  deer(-.14, .78, false); deer(.14, .78, false);
+  deer(-.14, 1.22, false); deer(.14, 1.22, false);
+  SANTA.nose = deer(0, 1.66, true);
+  // 繩子
+  for (const x of [-.14, .14]) add(g, Bx, GOLD, x * .6, .35, .95, .012, .012, 1.3);
+  add(g, Bx, GOLD, 0, .42, 1.42, .012, .012, .55);
+  // 紅鼻子的光暈＋金色星星尾巴
+  const gc = document.createElement('canvas'); gc.width = gc.height = 64; const gg = gc.getContext('2d'), gr = gg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gg.fillStyle = gr; gg.fillRect(0, 0, 64, 64);
+  const glowTex = new THREE.CanvasTexture(gc);
+  SANTA.noseGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ff4a3a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  SANTA.noseGlow.scale.setScalar(.35); SANTA.nose.parent.add(SANTA.noseGlow); SANTA.noseGlow.position.copy(SANTA.nose.position);
+  mergeStill(g, new Set([SANTA.nose]));
+  g.rotation.order = 'YXZ';
+  const N = 70; SANTA.tPos = new Float32Array(N * 3).fill(-999); SANTA.tAge = new Float32Array(N).fill(9);
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(SANTA.tPos, 3));
+  SANTA.trail = new THREE.Points(tg, new THREE.PointsMaterial({ map: glowTex, color: '#ffe07a', size: .16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  SANTA.trail.frustumCulled = false;
+  scene.add(g, SANTA.trail); SANTA.g = g;
+  SANTA.c = controls.target.clone(); SANTA.sp = new THREE.Vector3();
+  updateSanta(0);
+}
+// 把不會動的積木併成幾塊（同一種顏色一塊），畫面比較不會卡
+function mergeStill(root, keep) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), byMat = new Map(), old = [];
+  root.traverse(o => {
+    if (!o.isMesh || keep.has(o)) return;
+    for (let p = o.parent; p && p !== root; p = p.parent) if (p.userData.moving) return;
+    const geo = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld));
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(geo); old.push(o);
+  });
+  for (const o of old) o.parent.remove(o);
+  for (const [mat, geos] of byMat) { const m = new THREE.Mesh(BGU.mergeGeometries(geos), mat); m.castShadow = true; root.add(m); }
+}
+function updateSanta(dt) {
+  const T = SANTA, g = T.g; if (!g) return;
+  const camD = camera.position.distanceTo(controls.target), sc = clamp(camD / 18, .8, 1.8);
+  T.c.lerp(controls.target, Math.min(1, dt * 1.5));                 // 跟著你看的地方
+  const r = clamp(camD * .2 * Math.min(camera.aspect, 1.8), 3, 14), h = TOP + clamp(camD * .15, 1.8, 6);
+  T.ang += dt * .26;                                                // 大約 24 秒一圈
+  const a = T.ang, x = T.c.x + Math.cos(a) * r, z = T.c.z + Math.sin(a) * r * .8;
+  g.position.set(x, h + Math.sin(simTime * 1.6) * .12 * sc, z);
+  g.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a) * .8);       // 頭朝飛的方向
+  g.rotation.z = -.18; g.rotation.x = Math.sin(simTime * 3.2) * .04;  // 轉彎時微微往內傾
+  g.scale.setScalar(sc);
+  for (const L of T.legs) L.leg.rotation.x = Math.sin(simTime * 11 + L.ph) * .7;
+  const glow = .5 + night * 1.2;
+  T.nose.material.emissiveIntensity = (.8 + night * 1.6) * (.85 + Math.sin(simTime * 5) * .15);
+  T.noseGlow.material.opacity = Math.min(1, glow) * (.8 + Math.sin(simTime * 5) * .2);
+  // 星星尾巴：從雪橇後面冒出來，往下飄、慢慢不見
+  T.spawn += dt * 18;
+  const P = T.tPos, A = T.tAge, N = A.length;
+  while (T.spawn > 1) {
+    T.spawn -= 1;
+    const _sp = T.sp.set((Math.random() - .5) * .2, .2 + Math.random() * .1, -.45).multiplyScalar(sc).applyEuler(g.rotation).add(g.position);
+    P[T.head * 3] = _sp.x; P[T.head * 3 + 1] = _sp.y; P[T.head * 3 + 2] = _sp.z; A[T.head] = 0; T.head = (T.head + 1) % N;
+  }
+  for (let i = 0; i < N; i++) { A[i] += dt; P[i * 3 + 1] -= dt * .25 * sc; if (A[i] > 1.3) P[i * 3 + 1] = -999; }
+  T.trail.material.size = .11 * sc;
+  T.trail.geometry.attributes.position.needsUpdate = true;
+}
 function updateAnimals(dt) {
   const camD = camera.position.distanceTo(controls.target), sc = clamp(camD / 20, 1, 1.45);
   for (const a of animals) {
@@ -3784,6 +3906,7 @@ function frame(now) {
     updateDay();
     updateWalkers(dt);
     updateAnimals(dt);
+    updateSanta(dt);
     updateClouds(dt);
     updateLoveSparks(simTime);
     updateWaves(simTime);
