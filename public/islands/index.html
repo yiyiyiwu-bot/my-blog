@@ -2367,6 +2367,21 @@ function canvasTex(w, h, draw, repeat = true) {
   return t;
 }
 function shade(hex, k) { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); }
+// 積雪：在地板貼圖上蓋一片一片白雪（左右上下會接起來，鋪滿整座島也看不出接縫）
+function snowOver(g, w, h, rnd, amount = 1) {
+  const wrap = (fn) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) fn(ox, oy); };
+  const blobs = [];
+  for (let i = 0; i < 46 * amount; i++) blobs.push([rnd() * w, rnd() * h, 14 + rnd() * 30, .55 + rnd() * .45, rnd() * 3]);
+  // 先畫一圈淡淡的藍影子，雪看起來比較厚
+  g.fillStyle = 'rgba(170,190,220,.35)';
+  for (const [x, y, r, k, a] of blobs) wrap((ox, oy) => { g.beginPath(); g.ellipse(x + ox + 1.5, y + oy + 2.5, r, r * k, a, 0, 7); g.fill(); });
+  g.fillStyle = '#fbfcff';
+  for (const [x, y, r, k, a] of blobs) wrap((ox, oy) => { g.beginPath(); g.ellipse(x + ox, y + oy, r, r * k, a, 0, 7); g.fill(); });
+  // 亮晶晶的小點
+  g.fillStyle = '#ffffff';
+  for (let i = 0; i < 120 * amount; i++) { const x = rnd() * w, y = rnd() * h; g.globalAlpha = .5 + rnd() * .5; g.fillRect(x, y, 1.5, 1.5); }
+  g.globalAlpha = 1;
+}
 function groundTex(pattern, base, seed) {
   const rnd = mulberry32(seed);
   return canvasTex(256, 256, (g, w, h) => {
@@ -2394,6 +2409,7 @@ function groundTex(pattern, base, seed) {
       for (let i = 0; i < 300; i++) { g.fillStyle = shade(base, (rnd() - .5) * .08); g.globalAlpha = .5; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
       g.globalAlpha = 1;
     }
+    snowOver(g, w, h, rnd, pattern === 'sand' ? .55 : 1);
   });
 }
 function worldUV(geo, scale) {
@@ -2436,6 +2452,7 @@ function buildIslands() {
     g.fillStyle = '#d9b89c'; g.fillRect(0, 0, w, h);
     const rnd = mulberry32(9);
     for (let y = 0; y < 8; y++) for (let x = 0; x < 5; x++) { g.fillStyle = shade('#efd3ba', (rnd() - .5) * .06); g.fillRect(x * 32 + (y % 2) * 16 - 16 + 1.5, y * 16 + 1.5, 29, 13); }
+    snowOver(g, w, h, rnd, .35);
   });
   const add = (geos, mat, opts = {}) => { const m = new THREE.Mesh(BGU.mergeGeometries(geos), mat); Object.assign(m, opts); scene.add(m); return m; };
   add(walk, new THREE.MeshStandardMaterial({ map: walkTex, roughness: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { receiveShadow: true });
