@@ -1251,6 +1251,9 @@ a {
 /* ---------- 搜尋內文 (category page) ---------- */
 .content-search {
   margin: 8px 0 32px;
+  /* same font as the page title and intro */
+  font-family: var(--font-serif);
+  letter-spacing: 0.04em;
 }
 
 .content-search-box {
@@ -1281,7 +1284,8 @@ a {
   padding: 12px 0;
   /* 16px+ stops iPhone from zooming in when the box is tapped */
   font-size: max(16px, 1rem);
-  font-family: inherit;
+  font-family: var(--font-serif);
+  letter-spacing: 0.04em;
   color: var(--color-fg);
 }
 
