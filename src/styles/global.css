@@ -1270,9 +1270,24 @@ a {
   border-color: var(--color-fg);
 }
 
+.content-search-icon,
+.content-search-clear svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  flex-shrink: 0;
+}
+
 .content-search-icon {
-  font-size: 0.95rem;
-  opacity: 0.6;
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+  transition: color 0.2s;
+}
+
+.content-search-box:focus-within .content-search-icon {
+  color: var(--color-fg);
 }
 
 .content-search-box input {
@@ -1294,12 +1309,28 @@ a {
 }
 
 .content-search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: none;
   color: var(--color-muted);
-  font-size: 1rem;
-  padding: 8px 10px;
+  padding: 8px;
   cursor: pointer;
+  transition: color 0.2s;
+}
+
+.content-search-clear[hidden] {
+  display: none;
+}
+
+.content-search-clear:hover {
+  color: var(--color-fg);
+}
+
+.content-search-clear svg {
+  width: 18px;
+  height: 18px;
 }
 
 .content-search-status {

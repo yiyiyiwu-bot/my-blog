@@ -38,9 +38,17 @@ const searchable = (siteConfig.searchCategories as readonly string[]).includes(c
   {searchable && posts.length > 0 && (
     <div class="content-search" id="content-search" data-category={category}>
       <label class="content-search-box">
-        <span class="content-search-icon" aria-hidden="true">🔍</span>
+        <svg class="content-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <line x1="15.4" y1="15.4" x2="20" y2="20" />
+        </svg>
         <input type="search" id="content-search-input" placeholder="搜尋內文，例如：感恩" autocomplete="off" enterkeyhint="search" aria-label={`搜尋${category}的內文`} />
-        <button type="button" id="content-search-clear" class="content-search-clear" aria-label="清除搜尋" hidden>✕</button>
+        <button type="button" id="content-search-clear" class="content-search-clear" aria-label="清除搜尋" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="7" y1="7" x2="17" y2="17" />
+            <line x1="17" y1="7" x2="7" y2="17" />
+          </svg>
+        </button>
       </label>
       <p class="content-search-status" id="content-search-status" aria-live="polite" hidden></p>
       <ol class="search-results" id="content-search-results" hidden></ol>
