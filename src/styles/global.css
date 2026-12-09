@@ -1247,3 +1247,157 @@ a {
   text-decoration: underline;
   font-size: 0.9rem;
 }
+
+/* ---------- 搜尋內文 (category page) ---------- */
+.content-search {
+  margin: 8px 0 32px;
+}
+
+.content-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 8px 0 16px;
+  background: var(--color-bg);
+}
+
+.content-search-box:focus-within {
+  border-color: var(--color-fg);
+}
+
+.content-search-icon {
+  font-size: 0.95rem;
+  opacity: 0.6;
+}
+
+.content-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 12px 0;
+  /* 16px+ stops iPhone from zooming in when the box is tapped */
+  font-size: max(16px, 1rem);
+  font-family: inherit;
+  color: var(--color-fg);
+}
+
+.content-search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.content-search-clear {
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 1rem;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.content-search-status {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.search-results {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.search-results li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.search-results a {
+  display: block;
+  padding: 16px 0;
+  text-decoration: none;
+}
+
+.search-result-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.search-result-snippet {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.search-result-count {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.search-results mark,
+.find-hit {
+  background: #fde68a;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.find-hit.is-current {
+  background: #f59e0b;
+}
+
+/* ---------- 文章內的搜尋標示列 ---------- */
+.find-bar {
+  position: fixed;
+  left: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* leaves room for the round buttons on the right edge */
+  max-width: calc(100vw - 100px);
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--color-fg);
+  color: var(--color-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: 0.85rem;
+}
+
+.find-bar[hidden] {
+  display: none;
+}
+
+.find-bar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 4px;
+}
+
+.find-bar button {
+  border: 0;
+  background: rgba(255, 255, 255, 0.15);
+  color: inherit;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Hidden while search results are shown (these rules beat display:flex above). */
+.episode-list[hidden],
+.episode-list-header[hidden],
+.search-results[hidden] {
+  display: none;
+}

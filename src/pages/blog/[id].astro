@@ -41,6 +41,69 @@ const nextChapter = chapterIndex < chapters.length - 1 ? chapters[chapterIndex +
     <Content />
   </article>
 
+  <div class="find-bar" id="find-bar" hidden>
+    <span class="find-bar-text" id="find-bar-text"></span>
+    <button type="button" id="find-prev" aria-label="上一個">↑</button>
+    <button type="button" id="find-next" aria-label="下一個">↓</button>
+    <button type="button" id="find-close" aria-label="關閉標示">✕</button>
+  </div>
+
+  <script>
+    // Opened from the "搜尋內文" box (?q=…): mark the words in the article and
+    // jump to the first one; the bar steps through them.
+    const query = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+    const article = document.querySelector('article.post-body');
+    const words = [...new Set(query.toLowerCase().split(/[\s　]+/).filter(Boolean))];
+    if (article && words.length) {
+      const re = new RegExp(words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+      const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      const marks: HTMLElement[] = [];
+      for (const node of nodes) {
+        const text = node.data;
+        const found = [...text.matchAll(re)];
+        if (!found.length) continue;
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        for (const m of found) {
+          frag.append(text.slice(last, m.index));
+          const mark = document.createElement('mark');
+          mark.className = 'find-hit';
+          mark.textContent = m[0];
+          frag.append(mark);
+          marks.push(mark);
+          last = m.index! + m[0].length;
+        }
+        frag.append(text.slice(last));
+        node.replaceWith(frag);
+      }
+
+      const bar = document.getElementById('find-bar')!;
+      const label = document.getElementById('find-bar-text')!;
+      let current = 0;
+      function go(i: number) {
+        marks[current]?.classList.remove('is-current');
+        current = (i + marks.length) % marks.length;
+        const mark = marks[current];
+        mark.classList.add('is-current');
+        mark.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        label.textContent = `「${query}」第 ${current + 1} / ${marks.length} 處`;
+      }
+      if (marks.length) {
+        bar.hidden = false;
+        go(0);
+        document.getElementById('find-prev')!.addEventListener('click', () => go(current - 1));
+        document.getElementById('find-next')!.addEventListener('click', () => go(current + 1));
+        document.getElementById('find-close')!.addEventListener('click', () => {
+          bar.hidden = true;
+          for (const mark of marks) mark.replaceWith(mark.textContent ?? '');
+          article.normalize();
+        });
+      }
+    }
+  </script>
+
   {post.data.coverImage && (
     <img class="post-cover post-cover--full" src={post.data.coverImage} alt={post.data.coverImageAlt || post.data.title} />
   )}

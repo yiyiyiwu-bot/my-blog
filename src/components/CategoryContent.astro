@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { renderMarkdown } from '../lib/markdown';
-import { MEMBER_ACCESS_KEY } from '../site.config';
+import { MEMBER_ACCESS_KEY, siteConfig } from '../site.config';
 
 interface Props {
   categoryEntry: CollectionEntry<'categories'>;
@@ -12,6 +12,7 @@ interface Props {
 
 const { categoryEntry, posts, gated = !!categoryEntry.data.password } = Astro.props;
 const category = categoryEntry.data.title;
+const searchable = (siteConfig.searchCategories as readonly string[]).includes(category);
 ---
 
 <h1 class="articles-title">{category}</h1>
@@ -34,7 +35,19 @@ const category = categoryEntry.data.title;
     <div class="articles-intro" set:html={renderMarkdown(categoryEntry.data.description)} />
   )}
 
-  <div class="episode-list-header">
+  {searchable && posts.length > 0 && (
+    <div class="content-search" id="content-search" data-category={category}>
+      <label class="content-search-box">
+        <span class="content-search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="content-search-input" placeholder="搜尋內文，例如：感恩" autocomplete="off" enterkeyhint="search" aria-label={`搜尋${category}的內文`} />
+        <button type="button" id="content-search-clear" class="content-search-clear" aria-label="清除搜尋" hidden>✕</button>
+      </label>
+      <p class="content-search-status" id="content-search-status" aria-live="polite" hidden></p>
+      <ol class="search-results" id="content-search-results" hidden></ol>
+    </div>
+  )}
+
+  <div class="episode-list-header" id="episode-list-header">
     <h2 class="section-title">集數</h2>
     <button type="button" id="sort-toggle" class="sort-toggle">新 → 舊</button>
   </div>
@@ -47,6 +60,150 @@ const category = categoryEntry.data.title;
     ))}
   </ol>
 </div>
+
+{searchable && posts.length > 0 && (
+  <script>
+    type Entry = { id: string; category: string; title: string; text: string };
+
+    const root = document.getElementById('content-search');
+    const input = document.getElementById('content-search-input') as HTMLInputElement | null;
+    const clearBtn = document.getElementById('content-search-clear');
+    const status = document.getElementById('content-search-status');
+    const results = document.getElementById('content-search-results');
+    const listHeader = document.getElementById('episode-list-header');
+    const list = document.getElementById('episode-list');
+    const category = root?.dataset.category ?? '';
+
+    let entries: Entry[] | null = null;
+    let loading: Promise<Entry[]> | null = null;
+
+    function load(): Promise<Entry[]> {
+      loading ??= fetch('/search-index.json')
+        .then((res) => {
+          if (!res.ok) throw new Error(String(res.status));
+          return res.json() as Promise<Entry[]>;
+        })
+        .then((all) => (entries = all.filter((e) => e.category === category)))
+        .catch((err) => {
+          loading = null;
+          throw err;
+        });
+      return loading;
+    }
+
+    const escapeHtml = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // Wrap every keyword in <mark>; text is escaped first, so it is safe to insert.
+    function highlight(text: string, words: string[]): string {
+      const re = new RegExp(words.map(escapeRegExp).join('|'), 'gi');
+      let out = '';
+      let last = 0;
+      for (const m of text.matchAll(re)) {
+        out += escapeHtml(text.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+        last = m.index! + m[0].length;
+      }
+      return out + escapeHtml(text.slice(last));
+    }
+
+    function snippet(text: string, at: number, word: string): string {
+      const before = 30;
+      const after = 60;
+      const start = Math.max(0, at - before);
+      const end = Math.min(text.length, at + word.length + after);
+      return (start > 0 ? '⋯' : '') + text.slice(start, end) + (end < text.length ? '⋯' : '');
+    }
+
+    function countOf(hay: string, word: string): number {
+      let n = 0;
+      for (let i = hay.indexOf(word); i !== -1; i = hay.indexOf(word, i + word.length)) n++;
+      return n;
+    }
+
+    function showList(show: boolean) {
+      if (listHeader) listHeader.hidden = !show;
+      if (list) list.hidden = !show;
+    }
+
+    function setStatus(text: string) {
+      if (!status) return;
+      status.textContent = text;
+      status.hidden = !text;
+    }
+
+    function render() {
+      if (!input || !results) return;
+      const query = input.value.trim();
+      if (clearBtn) clearBtn.hidden = !input.value;
+      if (!query) {
+        results.hidden = true;
+        results.innerHTML = '';
+        setStatus('');
+        showList(true);
+        return;
+      }
+      showList(false);
+      if (!entries) {
+        setStatus('搜尋中⋯');
+        load().then(render, () => setStatus('搜尋資料載入失敗，請重新整理再試一次'));
+        return;
+      }
+
+      // Every word must appear (in the title or the text).
+      const words = [...new Set(query.toLowerCase().split(/[\s\u3000]+/).filter(Boolean))];
+      const found = entries
+        .map((e) => {
+          const title = e.title.toLowerCase();
+          const text = e.text.toLowerCase();
+          if (!words.every((w) => title.includes(w) || text.includes(w))) return null;
+          const hits = words.reduce((sum, w) => sum + countOf(text, w), 0);
+          const firstWord = words.find((w) => text.includes(w));
+          const piece = firstWord ? snippet(e.text, text.indexOf(firstWord), firstWord) : '';
+          return { e, hits, piece };
+        })
+        .filter((r) => r !== null);
+
+      setStatus(found.length ? `找到 ${found.length} 篇` : `找不到「${query}」，換個字試試看`);
+      const q = encodeURIComponent(query);
+      results.innerHTML = found
+        .map(
+          ({ e, hits, piece }) => `
+          <li>
+            <a href="/blog/${encodeURIComponent(e.id)}/?q=${q}">
+              <span class="search-result-title">${highlight(e.title, words)}</span>
+              ${piece ? `<span class="search-result-snippet">${highlight(piece, words)}</span>` : ''}
+              ${hits > 1 ? `<span class="search-result-count">內文出現 ${hits} 次</span>` : ''}
+            </a>
+          </li>`,
+        )
+        .join('');
+      results.hidden = found.length === 0;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input?.addEventListener('focus', () => void load().catch(() => {}), { once: true });
+    input?.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(render, 150);
+    });
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(timer);
+        render();
+        input.blur();
+      }
+    });
+    clearBtn?.addEventListener('click', () => {
+      if (!input) return;
+      input.value = '';
+      render();
+      input.focus();
+    });
+    // Coming back from an article (browser back) keeps the typed words.
+    if (input?.value) render();
+  </script>
+)}
 
 <script>
   const btn = document.getElementById('sort-toggle');
