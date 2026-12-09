@@ -14,6 +14,8 @@ export const siteConfig = {
   memberCode: 'wk739yetx6',
   memberEntryCategory: '每月祝福',
   memberAppName: '每月祝福學員版',
+  // 這些分類的文章列表上方會有「搜尋內文」的框。
+  searchCategories: ['每月祝福'],
 };
 
 // localStorage key set by the member page; password gates skip when it's '1'.
